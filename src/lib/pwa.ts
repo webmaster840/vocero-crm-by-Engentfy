@@ -3,18 +3,19 @@ import { faviconCacheKey } from "./favicon";
 import type { Branding } from "./branding";
 
 /**
- * 048 — Vocero instalable en el celular (PWA), con la marca de la
+ * 048 — El CRM instalable en el celular (PWA), con la marca de la
  * organización. Lo puro vive aquí para probarlo sin servidor: el manifest, los
  * tamaños de icono y sus URLs.
  */
 
 /**
- * El azul marino de la barra lateral (`--bg-subtle` de `.nav-dark` en
- * `globals.css`), igual en los dos temas. Es el color de la barra de estado y
- * de la pantalla de arranque de la app instalada: así se ve como la barra
- * lateral, no como un parche blanco antes de pintar.
+ * La tinta oscura de la barra lateral (`--bg-subtle` de `.nav-dark` en
+ * `globals.css`, el `--eg-dark-ground` de engentfy.com), igual en los dos
+ * temas. Es el color de la barra de estado y de la pantalla de arranque de la
+ * app instalada: así se ve como la barra lateral, no como un parche blanco
+ * antes de pintar.
  */
-export const NAV_INK = "#070e20";
+export const NAV_INK = "#0f1014";
 
 /** 180 para el iPhone (`apple-touch-icon`); 192 y 512 los pide Chrome para instalar. */
 export const APP_ICON_SIZES = [180, 192, 512] as const;

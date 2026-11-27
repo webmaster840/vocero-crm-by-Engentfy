@@ -164,7 +164,7 @@
       return `No encuentro tu conector «${CONECTOR}». Agrégalo en claude.ai → Ajustes → Conectores y vuelve a abrir esta ventana. Mientras, puedes seguir probando en el chat con Claude.`;
     if (code === "needs_reauth") return `Tu conector «${CONECTOR}» necesita volver a conectarse (claude.ai → Ajustes → Conectores).`;
     if (code === "not_in_manifest" || code === "approval_required" || code === "consent_required")
-      return "Esta ventana necesita tu permiso para usar el conector de Vocero. Vuelve a enviar el mensaje y acepta el permiso.";
+      return "Esta ventana necesita tu permiso para usar el conector de Engentfy CRM. Vuelve a enviar el mensaje y acepta el permiso.";
     if (code === "cancelled") return "Cancelaste el envío; no se gastó nada.";
     if (code === "tool_error") {
       // El MCP de Vocero devuelve el error de la API como texto JSON.
@@ -176,10 +176,10 @@
         const enlaces = (err.enlaces || []).map((x) => `${x.titulo}: ${x.url}`).join("\n");
         return `${err.message}\n${enlaces}`;
       }
-      return `Vocero no pudo correr la simulación: ${(err && err.message) || e.message || "error"}`;
+      return `Engentfy CRM no pudo correr la simulación: ${(err && err.message) || e.message || "error"}`;
     }
     if (code === "server_unavailable" || code === "upstream_error")
-      return "Vocero no contestó a tiempo. No sabemos si llegó a pensar: vuelve a enviar en un momento.";
+      return "Engentfy CRM no contestó a tiempo. No sabemos si llegó a pensar: vuelve a enviar en un momento.";
     return `No se pudo simular (${code || "error"}).`;
   }
 
@@ -187,7 +187,7 @@
     const mcp = await obtenerMcp();
     if (!mcp) {
       mcpPromesa = null; // otra oportunidad en el siguiente mensaje
-      agregar("error", "Esta vista no puede usar tu conector de Vocero. Ábrela en claude.ai o en la app de Claude, o sigue probando en el chat con Claude.");
+      agregar("error", "Esta vista no puede usar tu conector de Engentfy CRM. Ábrela en claude.ai o en la app de Claude, o sigue probando en el chat con Claude.");
       return;
     }
     agregar("burbuja cliente", textoCliente);

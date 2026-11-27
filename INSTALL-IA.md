@@ -1,4 +1,4 @@
-# INSTALL-IA.md — Instalación de Vocero CRM guiada por IA
+# INSTALL-IA.md — Instalación de Engentfy CRM guiada por IA
 
 > **Para el asistente de IA** (Claude Code u otro agente con acceso a
 > herramientas): este archivo ES tu guion de instalación. Síguelo de arriba a
@@ -10,12 +10,15 @@
 > ningún otro archivo**: Coolify descarga la imagen publicada y los secretos
 > viven como variables de la plataforma.
 
-**Imagen**: `ghcr.io/kevinrivm/vocero-crm:2.12.0` (GitHub Container Registry,
+**Imagen**: `ghcr.io/webmaster840/vocero-crm-by-engentfy:2.12.0` (GitHub Container Registry,
 una etiqueta por versión, `linux/amd64`, escucha en el puerto `3000`).
 
-**Repositorio**: `https://github.com/kevinrivm/vocero-crm` (público, rama `main`,
+**Repositorio**: `https://github.com/webmaster840/vocero-crm-by-Engentfy` (público, rama `engentfy`,
 `Dockerfile` en la raíz). Hace falta para la Ruta B y para construir desde el
-código.
+código. La imagen del fork existe solo después de crear un tag `vX.Y.Z` sobre
+`engentfy`; mientras no la haya, construye desde el repositorio (ver
+«construir desde el código» abajo, o [docs/dokploy.md](docs/dokploy.md) para
+Dokploy).
 
 **Render, Fly o Railway**: este guion es para Coolify y docker compose. Para
 esas plataformas hay un manifest por cada una en la raíz del repo
@@ -73,7 +76,7 @@ cada uno está en `.env.example`): `META_APP_SECRET`, `META_APP_ID` +
 `BRAIN_DISPATCH_URL` y `BRAIN_HEALTH_URL` (un cerebro externo como Nea),
 `AGENDA=on`, `ATRIBUCION=on` y `CHANNELS`.
 
-Vocero no trae agente: sin uno conectado es un CRM de bandeja manual, y eso
+Engentfy CRM no trae agente: sin uno conectado es un CRM de bandeja manual, y eso
 es una instalación válida. Si el usuario quiere que un agente conteste (Nea),
 se instala al lado del CRM y se conecta por el despacho: el webhook de Meta se
 queda en el CRM, **nunca se mueve a Nea**. **No le pongas llave de IA a Nea**
@@ -89,11 +92,11 @@ enciende el agente en la pantalla Agente (solo se deja con Nea en línea).
    (`database` tipo `postgresql`), con la contraseña generada y base `vocero`.
    Anota su host interno (algo como `<uuid>:5432`).
 2. **Aplicación**: en el mismo proyecto, crea una app de tipo **Docker Image**
-   con la imagen `ghcr.io/kevinrivm/vocero-crm`, la etiqueta `2.12.0`, puerto
+   con la imagen `ghcr.io/webmaster840/vocero-crm-by-engentfy`, la etiqueta `2.12.0`, puerto
    expuesto `3000` y el dominio del usuario con HTTPS (MCP: `application`
    con `action: create_dockerimage`, el `project_uuid`, el
    `server_uuid` y el `environment_name` del proyecto,
-   `docker_registry_image_name: ghcr.io/kevinrivm/vocero-crm`,
+   `docker_registry_image_name: ghcr.io/webmaster840/vocero-crm-by-engentfy`,
    `docker_registry_image_tag: 2.12.0`, `ports_exposes: "3000"`,
    `domains: https://<dominio>` e `instant_deploy: false`). Coolify descarga
    la imagen: no hay repositorio, GitHub App ni deploy keys que configurar, ni
@@ -126,7 +129,7 @@ enciende el agente en la pantalla Agente (solo se deja con Nea en línea).
 Para un VPS ARM (p. ej. Ampere o Graviton: la imagen es `linux/amd64` y ahí no
 corre) o para un fork con cambios propios. En el paso 2, en vez de la imagen,
 crea una app tipo **repositorio público** apuntando a
-`https://github.com/kevinrivm/vocero-crm` o al fork (rama `main`, build pack
+`https://github.com/webmaster840/vocero-crm-by-Engentfy` (rama `engentfy`, build pack
 `dockerfile`, puerto expuesto `3000`, el dominio del usuario con HTTPS; MCP:
 `application` con `action: create_public`) — no requiere GitHub App ni deploy
 keys. Los pasos 3 a 7 son iguales. El build corre en el VPS y tarda varios
@@ -142,7 +145,7 @@ migraciones corren solas al arrancar.
 ## Ruta B — docker compose (VPS con Docker)
 
 ```bash
-git clone https://github.com/kevinrivm/vocero-crm.git vocero && cd vocero
+git clone https://github.com/webmaster840/vocero-crm-by-Engentfy.git -b engentfy vocero && cd vocero
 pnpm install && pnpm init-env --domain <dominio>   # .env con los secretos generados (Node 22 + pnpm)
 pnpm doctor                                         # cada ✗ dice cómo arreglarla; sale con 1 si algo falla
 docker compose up -d
@@ -164,18 +167,18 @@ docker compose up -d
 
 ## Cierre (obligatorio decirlo al usuario)
 
-> ✅ Vocero quedó instalado en `https://<dominio>`.
+> ✅ Engentfy CRM quedó instalado en `https://<dominio>`.
 >
 > 1. Entra y **regístrate**: el primer registro crea tu organización (después
 >    el registro público se cierra solo).
 > 2. Pulsa **"Cargar datos de demostración"** si quieres explorar con la
 >    Ferretería El Martillo.
 > 3. Para conectar tu WhatsApp entra a **Configuración → WhatsApp**: ahí está
->    el wizard; al guardar, Vocero registra el webhook en Meta por sí solo (la
+>    el wizard; al guardar, Engentfy CRM registra el webhook en Meta por sí solo (la
 >    URL exacta sigue a la vista por si tu agencia enruta desde su backend o
 >    hay que pegarla a mano). La conexión del número NO es parte de esta
 >    instalación.
-> 4. Vocero no trae agente: la **Guía de inicio** te dice si hay uno conectado.
+> 4. Engentfy CRM no trae agente: la **Guía de inicio** te dice si hay uno conectado.
 >    Sin él, contestas tú desde la Bandeja. Con Nea en línea, enciéndelo en la
 >    pantalla **Agente** cuando el Laboratorio te dé buen puntaje.
 > 5. Si vas a instalarlo para otros negocios: cómo venderlo, adaptarlo y

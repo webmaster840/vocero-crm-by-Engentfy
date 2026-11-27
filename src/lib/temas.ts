@@ -7,12 +7,19 @@
  * y Noche (oscuro) SON los de `globals.css` (061), así que no traen tokens: el
  * resto se inyecta como bloques `:root:root[data-tema="…"]` (ver `cssDeTemas`).
  * El acento no lo toca ningún tema: es de la marca (white-label).
+ *
+ * Engentfy (rama `engentfy`): el tema por defecto es «Engentfy», con los
+ * neutros de engentfy.com. Los ids `vocero` y `vocero-oscuro` se conservan
+ * (pueden estar guardados en cookies y en la apariencia del negocio), pero se
+ * muestran con un nombre neutro.
  */
 import { z } from "zod";
 
 export type Modo = "light" | "dark";
 
 export const TEMA_IDS = [
+  "engentfy",
+  "engentfy-oscuro",
   "menta",
   "noche",
   "vocero",
@@ -35,9 +42,93 @@ export type Tema = {
 };
 
 export const TEMAS: Record<TemaId, Tema> = {
+  engentfy: {
+    nombre: "Engentfy",
+    descripcion: "Blanco, tinta y líneas frías de engentfy.com. El de siempre.",
+    modo: "light",
+    pareja: "engentfy-oscuro",
+    tokens: {
+      "--bg": "#ffffff",
+      "--bg-subtle": "#f5f6f8",
+      "--bg-panel": "#eef1f9",
+      "--bg-hover": "#e6eaf3",
+      "--bg-raised": "#ffffff",
+      "--text": "#16171b",
+      "--text-2": "#52525b",
+      "--text-3": "#62626b",
+      "--text-4": "#8a8a94",
+      "--border": "#e4e7ee",
+      "--border-strong": "#cfd3dc",
+      "--chip-bg": "#ffffff",
+      "--row-hover": "#f5f6f8",
+      "--cal-off": "#f5f6f8",
+      "--chat-bg": "#f5f6f8",
+      "--bubble-in": "#eaf7ef",
+      "--bubble-in-border": "#b5dcc4",
+      "--bubble-in-text": "#16171b",
+      "--bubble-in-muted": "#4a5550",
+      "--bubble-in-link": "#1f53c5",
+      "--bubble-in-raised": "#ffffff",
+      "--bubble-in-line": "#cfe9d8",
+      "--bubble-out": "#eef1f9",
+      "--bubble-out-border": "#d3daea",
+      "--bubble-out-text": "#16171b",
+      "--bubble-out-muted": "#52525b",
+      "--bg-active": "#eaf0fd",
+      "--marco-1": "#f3f3f4",
+      "--marco-2": "#e4e7ee",
+      "--riel-activo": "#16171b",
+      "--riel-activo-texto": "#ffffff",
+      "--enviar": "#16171b",
+      "--enviar-texto": "#ffffff",
+      "--radio-tarjeta": "16px",
+    },
+  },
+  "engentfy-oscuro": {
+    nombre: "Engentfy oscuro",
+    descripcion: "La tinta oscura de engentfy.com.",
+    modo: "dark",
+    pareja: "engentfy",
+    tokens: {
+      "--bg-subtle": "#0f1014",
+      "--bg": "#171920",
+      "--row-hover": "#1c1e26",
+      "--bg-raised": "#1e2029",
+      "--chip-bg": "#22242d",
+      "--bg-panel": "#282a34",
+      "--bg-hover": "#2e313c",
+      "--cal-off": "#0f1014",
+      "--text": "#f3f4f7",
+      "--text-2": "#c5c8d2",
+      "--text-3": "#a3a7b4",
+      "--text-4": "#767a88",
+      "--border": "#3d404d",
+      "--border-strong": "#525666",
+      "--chat-bg": "#0f1014",
+      "--bubble-in": "#173d2c",
+      "--bubble-in-border": "#2a5e45",
+      "--bubble-in-text": "#f3f4f7",
+      "--bubble-in-muted": "#a9c9b8",
+      "--bubble-in-link": "#8fc0ff",
+      "--bubble-in-raised": "#1f4a36",
+      "--bubble-in-line": "#2a5e45",
+      "--bubble-out": "#1e2440",
+      "--bubble-out-border": "#323a5c",
+      "--bubble-out-text": "#f3f4f7",
+      "--bubble-out-muted": "#b3b9cc",
+      "--bg-active": "#243050",
+      "--marco-1": "#050506",
+      "--marco-2": "#030304",
+      "--riel-activo": "#f3f4f7",
+      "--riel-activo-texto": "#0f1014",
+      "--enviar": "#f3f4f7",
+      "--enviar-texto": "#0f1014",
+      "--radio-tarjeta": "16px",
+    },
+  },
   menta: {
     nombre: "Menta",
-    descripcion: "Tarjetas blancas sobre menta suave. El de siempre.",
+    descripcion: "Tarjetas blancas sobre menta suave.",
     modo: "light",
     pareja: "noche",
     tokens: {},
@@ -50,8 +141,8 @@ export const TEMAS: Record<TemaId, Tema> = {
     tokens: {},
   },
   vocero: {
-    nombre: "Vocero",
-    descripcion: "El azul papel frío de la 2.x.",
+    nombre: "Azul papel",
+    descripcion: "Papel frío con tinta azul marino.",
     modo: "light",
     pareja: "vocero-oscuro",
     tokens: {
@@ -92,8 +183,8 @@ export const TEMAS: Record<TemaId, Tema> = {
     },
   },
   "vocero-oscuro": {
-    nombre: "Vocero oscuro",
-    descripcion: "El azul marino de la 2.x.",
+    nombre: "Azul marino",
+    descripcion: "La pareja oscura de Azul papel.",
     modo: "dark",
     pareja: "vocero",
     tokens: {
@@ -343,7 +434,7 @@ export const aparienciaSchema = z.object({
 export type Apariencia = z.infer<typeof aparienciaSchema>;
 
 export const APARIENCIA_POR_DEFECTO: Apariencia = {
-  tema: "menta",
+  tema: "engentfy",
   letra: "urbanist",
   tamano: "normal",
   densidad: "normal",
@@ -354,7 +445,7 @@ export const APARIENCIA_COOKIE = "vocero-apariencia";
 
 /**
  * Lo que vale: la cookie de la persona si es válida; si no, el del negocio;
- * si no, el de Vocero. Nunca lanza: una cookie manipulada cae al siguiente.
+ * si no, el de Engentfy. Nunca lanza: una cookie manipulada cae al siguiente.
  */
 export function resolverApariencia(
   cookie: string | null | undefined,

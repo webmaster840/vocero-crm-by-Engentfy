@@ -1,11 +1,11 @@
 import type { Branding } from "@/lib/branding";
 import {
-  BRAND_CYAN,
-  BRAND_CYAN_ON_TILE,
-  BRAND_MARK_BODY,
-  BRAND_MARK_STROKE,
-  BRAND_MARK_TAIL,
-  isVoceroName,
+  BRAND_MARK_BOTTOM,
+  BRAND_MARK_TOP,
+  BRAND_MARK_VIEWBOX,
+  BRAND_WORDMARK_PATH,
+  BRAND_WORDMARK_VIEWBOX,
+  isEngentfyName,
 } from "@/lib/brand";
 import { faviconHref, faviconInitial } from "@/lib/favicon";
 import { cn } from "@/lib/utils";
@@ -17,33 +17,28 @@ import { cn } from "@/lib/utils";
 export type BrandingMark = Pick<Branding, "name" | "accent" | "favicon">;
 
 /**
- * El trazo de la marca: la "v" caligráfica con remate cian de vocerocrm.com.
- * El cuerpo hereda `currentColor`; píntalo con `text-brand` (o blanco sobre el
- * mosaico) y el remate sigue siendo cian.
+ * El símbolo de Engentfy: dos paralelogramos que se cruzan, como en
+ * engentfy.com. Hereda `currentColor`: píntalo con `text-brand` (o blanco
+ * sobre el mosaico).
  */
-export function BrandMark({
-  className,
-  cyan = BRAND_CYAN,
-}: {
-  className?: string;
-  cyan?: string;
-}) {
+export function BrandMark({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" className={className}>
-      <path
-        d={BRAND_MARK_BODY}
-        stroke="currentColor"
-        strokeWidth={BRAND_MARK_STROKE}
-        strokeLinecap="round"
-        fill="none"
-      />
-      <path
-        d={BRAND_MARK_TAIL}
-        stroke={cyan}
-        strokeWidth={BRAND_MARK_STROKE}
-        strokeLinecap="round"
-        fill="none"
-      />
+    <svg viewBox={BRAND_MARK_VIEWBOX} aria-hidden="true" className={className}>
+      <path d={BRAND_MARK_TOP} fill="currentColor" fillRule="evenodd" />
+      <path d={BRAND_MARK_BOTTOM} fill="currentColor" fillRule="evenodd" />
+    </svg>
+  );
+}
+
+/** El wordmark «engentfy» en contorno: se ve igual con cualquier letra elegida. */
+export function BrandWordmark({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox={BRAND_WORDMARK_VIEWBOX}
+      aria-hidden="true"
+      className={cn("w-auto", className)}
+    >
+      <path d={BRAND_WORDMARK_PATH} fill="currentColor" />
     </svg>
   );
 }
@@ -52,7 +47,7 @@ export function BrandMark({
  * Mosaico cuadrado con degradado del acento: es el favicon en grande. Con un
  * logo subido lleva el logo (el MISMO archivo y la MISMA URL versionada que
  * la pestaña, así lo que se sube en Ajustes → Marca se ve en los dos sitios);
- * sin él, la "v" de Vocero o la inicial del nombre white-label.
+ * sin él, el símbolo de Engentfy o la inicial del nombre white-label.
  */
 export function BrandTile({
   branding,
@@ -78,8 +73,8 @@ export function BrandTile({
           alt=""
           className="h-full w-full object-contain"
         />
-      ) : isVoceroName(branding.name) ? (
-        <BrandMark className="h-[64%] w-[64%]" cyan={BRAND_CYAN_ON_TILE} />
+      ) : isEngentfyName(branding.name) ? (
+        <BrandMark className="h-[66%] w-[66%] text-white" />
       ) : (
         <span className="font-bold leading-none">{faviconInitial(branding.name)}</span>
       )}
@@ -87,14 +82,20 @@ export function BrandTile({
   );
 }
 
+/** Alto del wordmark (el símbolo va a ~70 % de él, como en engentfy.com). */
 const WORDMARK_SIZE = {
-  md: "text-[21px]",
-  lg: "text-[30px]",
+  md: "h-[19px]",
+  lg: "h-[28px]",
 } as const;
 
 const MARK_SIZE = {
-  md: "h-[24px] w-[24px]",
-  lg: "h-[34px] w-[34px]",
+  md: "h-[20px] w-[20px]",
+  lg: "h-[30px] w-[30px]",
+} as const;
+
+const CRM_SIZE = {
+  md: "text-[12px] px-1.5 py-[3px] rounded-[6px]",
+  lg: "text-[15px] px-2 py-1 rounded-[8px]",
 } as const;
 
 const TILE_SIZE = {
@@ -103,10 +104,10 @@ const TILE_SIZE = {
 } as const;
 
 /**
- * La marca completa, como en la cabecera de la landing: trazo + wordmark
- * "vocero" en minúsculas y bien apretado. Una instancia rebautizada ve en su
- * lugar el mosaico con la inicial y su nombre (white-label). Con logo subido
- * gana el logo, se llame como se llame: quien sube un archivo quiere verlo.
+ * La marca completa, como en la cabecera de engentfy.com: símbolo + wordmark
+ * «engentfy» y la etiqueta «CRM». Una instancia rebautizada ve en su lugar el
+ * mosaico con la inicial y su nombre (white-label). Con logo subido gana el
+ * logo, se llame como se llame: quien sube un archivo quiere verlo.
  */
 export function BrandLogo({
   branding,
@@ -117,17 +118,24 @@ export function BrandLogo({
   size?: keyof typeof WORDMARK_SIZE;
   className?: string;
 }) {
-  if (isVoceroName(branding.name) && !branding.favicon) {
+  if (isEngentfyName(branding.name) && !branding.favicon) {
     return (
-      <span className={cn("flex items-center gap-2 text-foreground", className)}>
+      <span
+        className={cn("flex items-center gap-2 text-foreground", className)}
+        role="img"
+        aria-label={branding.name}
+      >
         <BrandMark className={cn("shrink-0 text-brand", MARK_SIZE[size])} />
+        <BrandWordmark className={cn("shrink-0", WORDMARK_SIZE[size])} />
         <span
           className={cn(
-            "font-[800] leading-none tracking-[-0.045em]",
-            WORDMARK_SIZE[size]
+            // tint + text: el par que lib/branding garantiza a ≥ 4.5:1 en
+            // claro, en oscuro y dentro de la barra lateral.
+            "bg-brand-tint font-bold leading-none tracking-[0.02em] text-brand-text",
+            CRM_SIZE[size]
           )}
         >
-          vocero
+          CRM
         </span>
       </span>
     );

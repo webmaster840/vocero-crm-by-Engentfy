@@ -1,5 +1,5 @@
 # ============================================================
-# Vocero CRM — Blueprint de Render (render.com/docs/blueprint-spec)
+# Engentfy CRM (fork de Vocero CRM) — Blueprint de Render (render.com/docs/blueprint-spec)
 #
 # Un servicio web desde la imagen publicada (sin build en Render), una base
 # Postgres gestionada y un disco persistente en /data. Se aplica desde el
@@ -37,7 +37,7 @@ services:
     runtime: image
     image:
       # Pública: sin `creds`. Es linux/amd64, lo único que corre Render.
-      url: ghcr.io/kevinrivm/vocero-crm:2.12.0
+      url: ghcr.io/webmaster840/vocero-crm-by-engentfy:2.12.0
     plan: starter
     # Misma región para el servicio y la base; no se cambia después.
     # region: oregon   # ohio · virginia · frankfurt · singapore

@@ -22,10 +22,10 @@ import { HERRAMIENTAS, herramientaPorNombre, permitidaPara, type Herramienta, ty
 
 /** De la más nueva a la más vieja; si el cliente pide otra, se le ofrece la primera. */
 export const VERSIONES = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"] as const;
-export const SERVIDOR = { name: "vocero-crm", title: "Vocero CRM", version: "1.0.0" };
+export const SERVIDOR = { name: "vocero-crm", title: "Engentfy CRM", version: "1.0.0" };
 
 const INSTRUCCIONES =
-  "Estás conectado al CRM Vocero de UN negocio (llama a whoami para saber cuál). " +
+  "Estás conectado al Engentfy CRM de UN negocio (llama a whoami para saber cuál). " +
   "Sirve sobre todo para CONFIGURAR su agente de WhatsApp: empieza con get_setup_status, que dice qué falta y trae los " +
   "enlaces exactos donde se resuelve cada cosa; dáselos al usuario tal cual, sin inventar otros. La guía completa de cómo " +
   "configurar bien un agente está en el prompt configurar_vocero: síguela. Los datos del negocio van en el conocimiento, " +
@@ -41,7 +41,7 @@ const INSTRUCCIONES =
 const PROMPTS = [
   {
     name: "configurar_vocero",
-    title: "Configurar el agente de Vocero",
+    title: "Configurar el agente de Engentfy CRM",
     description:
       "Guía paso a paso para configurar bien el agente de agendamiento del negocio: diagnóstico, enlaces, entrevista al dueño, conocimiento, instrucciones, agenda y encendido.",
     texto: GUIA_CONFIGURAR,

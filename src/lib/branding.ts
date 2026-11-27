@@ -45,23 +45,27 @@ export type Branding = {
 };
 
 export const DEFAULT_BRANDING: Branding = {
-  name: "Vocero",
-  // El azul eléctrico de vocerocrm.com: la instancia recién instalada se ve
-  // igual que la landing. Una agencia lo cambia en Configuración → Marca.
-  accent: "#0d5bff",
+  name: "Engentfy CRM",
+  // El azul de engentfy.com (`--eg-blue`): la instancia recién instalada se ve
+  // igual que el sitio. Una agencia lo cambia en Configuración → Marca.
+  accent: "#2563eb",
   currency: DEFAULT_CURRENCY,
   favicon: null,
 };
 
 /**
- * Presets. El primero es la marca Vocero (valores exactos de la landing); los
- * demás son los tonos sobrios del handoff Atlas, que siguen disponibles para
- * quien quiera un CRM más discreto.
+ * Presets. Los dos primeros son la marca Engentfy (azul y violeta de
+ * engentfy.com, con el hover y el tint del sitio); los demás son los tonos
+ * sobrios del handoff Atlas, para quien quiera un CRM más discreto.
  */
 export const ACCENT_PRESETS: Record<string, { label: string; set: AccentSet }> = {
-  "#0d5bff": {
-    label: "Azul Vocero",
-    set: { accent: "#0d5bff", hover: "#0a4de6", soft: "#d3e2ff", tint: "#ebf1ff", text: "#0038d8", fg: "#ffffff" },
+  "#2563eb": {
+    label: "Azul Engentfy",
+    set: { accent: "#2563eb", hover: "#1f53c5", soft: "#d8e3fb", tint: "#eef1f9", text: "#1d4ed8", fg: "#ffffff" },
+  },
+  "#7c3aed": {
+    label: "Violeta Engentfy",
+    set: { accent: "#7c3aed", hover: "#6d28d9", soft: "#e7dcfc", tint: "#f7f3fe", text: "#5b21b6", fg: "#ffffff" },
   },
   "#3f5972": {
     label: "Azul acero",
@@ -136,11 +140,11 @@ const DARK_BG: Rgb = { r: 0x1a, g: 0x23, b: 0x20 };
 
 /**
  * Fondo de referencia de la barra lateral (debe seguir a `--bg` de `.nav-dark`).
- * La barra es azul marino fijo en los dos temas, así que su acento se calcula
- * contra ella y no contra la página: si siguiera a DARK_BG, cambiar el tema
- * oscuro repintaría también la barra del tema claro.
+ * La barra es la tinta de Engentfy (`--eg-ink`), fija en los dos temas, así
+ * que su acento se calcula contra ella y no contra la página: si siguiera a
+ * DARK_BG, cambiar el tema oscuro repintaría también la barra del tema claro.
  */
-const NAV_BG: Rgb = { r: 0x0b, g: 0x13, b: 0x27 };
+const NAV_BG: Rgb = { r: 0x12, g: 0x13, b: 0x17 };
 
 /** Tinta ENCIMA del acento: blanco solo si pasa AA (4.5:1), si no, casi negro. */
 const INK_ON_LIGHT = "#0f1419";
@@ -166,7 +170,7 @@ function inkPasses(base: Rgb): boolean {
  */
 type DarkRecipe = { bg: Rgb; minContrast: number; soft: number; tint: number; text: number };
 
-// Página oscura: con 3:1 el azul Vocero conserva la tinta blanca (4.5:1); el
+// Página oscura: con 3:1 el azul de marca conserva la tinta blanca (4.5:1); el
 // tint más denso (0.78) hace que la fila seleccionada se vea sin leer el color
 // del texto (≥ 1.25:1 contra el fondo).
 const PAGE_DARK: DarkRecipe = { bg: DARK_BG, minContrast: 3, soft: 0.56, tint: 0.72, text: 0.34 };
@@ -238,7 +242,7 @@ export function resolveAccentSet(
   };
 }
 
-/** El acento de la barra lateral azul marino (`.nav-dark`), en cualquier tema. */
+/** El acento de la barra lateral (`.nav-dark`, tinta Engentfy), en cualquier tema. */
 export function resolveNavAccentSet(accentHex: string): AccentSet {
   return darkAccentSet(accentHex, NAV_DARK);
 }

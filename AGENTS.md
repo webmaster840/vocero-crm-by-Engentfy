@@ -8,6 +8,26 @@ otro) por el despacho y `/api/bot/*`. Sin cerebro, es un CRM de bandeja manual.
 Esta guía sirve igual para Claude Code, Codex, OpenCode o una persona: no depende
 de skills, scripts ni plugins de ningún asistente.
 
+## Rama `engentfy` (Engentfy CRM)
+
+Este repositorio es un fork. `main` sigue igual a upstream
+(kevinrivm/vocero-crm) para poder traer sus versiones; **todo lo de Engentfy
+vive en la rama `engentfy`** y se trabaja ahí.
+
+- El producto se llama **Engentfy CRM** en todo texto visible (UI, guías del
+  MCP, OpenAPI, plugin). La marca (símbolo, wordmark, azul `#2563eb`, violeta
+  `#7c3aed`, tinta `#16171b`) vive en `src/lib/brand.ts`; los defaults en
+  `src/lib/branding.ts`; los temas «Engentfy» en `src/lib/temas.ts`.
+- **No renombres identificadores internos** con `vocero` (cookies, cabeceras
+  `x-vocero-*`, claves de localStorage, globals `__vocero*`, base `vocero`,
+  volúmenes, `VOCERO_CRM_VERSION`, servidor MCP `vocero-crm`, prompt
+  `configurar_vocero`, carpeta `plugin/vocero`): rompen instalaciones, el
+  contrato con Nea y los merges desde upstream.
+- Imagen del fork: `ghcr.io/webmaster840/vocero-crm-by-engentfy` (se publica
+  con un tag `vX.Y.Z` sobre `engentfy`). Despliegue de pruebas:
+  `docker-compose.dokploy.yml` + [docs/dokploy.md](docs/dokploy.md).
+- El README original de upstream está en `docs/README-upstream.md`.
+
 ## Principios inviolables
 
 - **Una instancia = un negocio.** Self-hosted; aun así, toda tabla de dominio lleva `organization_id` y toda consulta pasa por `scoped()`.
@@ -29,7 +49,7 @@ de skills, scripts ni plugins de ningún asistente.
 | Tiempo real | SSE en `GET /api/events` sobre un bus in-process (`src/server/events/bus.ts`); sin WebSockets ni colas: el trabajo en segundo plano corre dentro del proceso |
 | UI | Tailwind CSS con tokens en `src/app/globals.css`, tema claro/oscuro, white-label por organización |
 | Pruebas | Vitest (`tests/unit/`) + guiones E2E (`tests/e2e/*.md`) conducidos por `scripts/e2e-*.mjs` (fetch y, algunos, Playwright) contra la app con mocks |
-| Imagen | Docker multi-stage standalone, healthcheck `/api/health`, publicada en `ghcr.io/kevinrivm/vocero-crm:X.Y.Z` por `.github/workflows/imagen.yml` |
+| Imagen | Docker multi-stage standalone, healthcheck `/api/health`, publicada en `ghcr.io/webmaster840/vocero-crm-by-engentfy:X.Y.Z` por `.github/workflows/imagen.yml` |
 
 ## Cómo correrlo
 

@@ -1,11 +1,11 @@
 ---
 name: configurar-vocero
-description: Configura y opera el agente de WhatsApp de un negocio en Vocero CRM con el MCP de Vocero (instrucciones, conocimiento, agenda y lo que falta, con sus enlaces; y revisar conversaciones para mejorarlo). Úsala cuando el usuario quiera configurar, ajustar, encender o revisar su agente de Vocero, pregunte qué le falta para que conteste, o quiera saber cómo le está yendo a su agente.
+description: Configura y opera el agente de WhatsApp de un negocio en Engentfy CRM con el MCP de Engentfy CRM (instrucciones, conocimiento, agenda y lo que falta, con sus enlaces; y revisar conversaciones para mejorarlo). Úsala cuando el usuario quiera configurar, ajustar, encender o revisar su agente de Engentfy CRM, pregunte qué le falta para que conteste, o quiera saber cómo le está yendo a su agente.
 ---
 
-# Configurar y operar el agente de Vocero
+# Configurar y operar el agente de Engentfy CRM
 
-Vas a configurar y cuidar el agente que contesta el WhatsApp (y Messenger/Instagram) de UN negocio en Vocero CRM, usando las herramientas del MCP de Vocero. El objetivo es que el agente conteste bien y cumpla el objetivo del negocio (casi siempre agendar; a veces vender o atender una campaña): datos reales, pasos claros y nada inventado.
+Vas a configurar y cuidar el agente que contesta el WhatsApp (y Messenger/Instagram) de UN negocio en Engentfy CRM, usando las herramientas del MCP de Engentfy CRM. El objetivo es que el agente conteste bien y cumpla el objetivo del negocio (casi siempre agendar; a veces vender o atender una campaña): datos reales, pasos claros y nada inventado.
 
 ## Reglas que no se rompen
 
@@ -26,8 +26,8 @@ Llama a `whoami`: dice de qué negocio son los datos y qué permisos tienes. Si 
 
 Llama a `get_setup_status`. Resume en pocas líneas qué está listo y qué falta. Separa:
 
-- **Lo que solo puede hacer el dueño en el CRM** (conectar WhatsApp, Google Calendar o Zoom, pegar la llave de la IA): explica para qué sirve cada cosa y da sus enlaces. Para OpenRouter son tres: crear la llave (https://openrouter.ai/settings/keys), cargar saldo (el consumo se cobra ahí, aparte de Vocero) y la pantalla Ajustes → IA donde se pega.
-- **Lo que se hace en el despliegue** (lo hace quien instaló Vocero, no tú ni la pantalla): conectar el agente que contesta (Nea u otro, con `BRAIN_DISPATCH_URL` y `BOT_API_KEY`) y encender la agenda (`AGENDA=on`). Da el enlace de la receta que trae `get_setup_status`.
+- **Lo que solo puede hacer el dueño en el CRM** (conectar WhatsApp, Google Calendar o Zoom, pegar la llave de la IA): explica para qué sirve cada cosa y da sus enlaces. Para OpenRouter son tres: crear la llave (https://openrouter.ai/settings/keys), cargar saldo (el consumo se cobra ahí, aparte de Engentfy CRM) y la pantalla Ajustes → IA donde se pega.
+- **Lo que se hace en el despliegue** (lo hace quien instaló Engentfy CRM, no tú ni la pantalla): conectar el agente que contesta (Nea u otro, con `BRAIN_DISPATCH_URL` y `BOT_API_KEY`) y encender la agenda (`AGENDA=on`). Da el enlace de la receta que trae `get_setup_status`.
 - **Lo que haces tú con las herramientas**: instrucciones, conocimiento, agenda, embudo y respuestas rápidas.
 
 Si el negocio no agenda citas (por ejemplo, un agente que solo atiende una campaña o vende un producto), dile al dueño que el pendiente de la agenda no le impide contestar al agente: lo puede dejar así.
@@ -36,7 +36,7 @@ No esperes a que el dueño termine lo suyo: puedes avanzar con lo tuyo en parale
 
 ## 2. El agente que contesta
 
-Vocero no trae agente: contesta el que se conecta al lado (Nea u otro). `get_brain` dice si hay uno conectado y si responde. Si no lo hay, Vocero funciona como bandeja manual: puedes configurar todo igual, pero no se puede encender ni probar con `simulate_conversation` hasta que quien instaló Vocero lo conecte (el enlace a la receta viene en `get_setup_status`).
+Engentfy CRM no trae agente: contesta el que se conecta al lado (Nea u otro). `get_brain` dice si hay uno conectado y si responde. Si no lo hay, Engentfy CRM funciona como bandeja manual: puedes configurar todo igual, pero no se puede encender ni probar con `simulate_conversation` hasta que quien instaló Engentfy CRM lo conecte (el enlace a la receta viene en `get_setup_status`).
 
 ## 3. Entrevista al dueño
 

@@ -234,18 +234,18 @@ describe("tema claro: no cambia", () => {
   });
 
   it("la barra (.nav-dark) conserva sus valores: se ve igual en los dos temas", () => {
-    // Son los que tenía cuando copiaba al tema oscuro de antes; si la barra
-    // cambia, cambia también en claro, que es el tema que al dueño le gusta.
+    // La tinta oscura de engentfy.com; si la barra cambia, cambia también en
+    // claro. `--bg-subtle` es NAV_INK (lib/pwa) y `--bg` es NAV_BG (lib/branding).
     expect(nav).toMatchObject({
-      "--bg": "#0b1327",
-      "--bg-subtle": "#070e20",
-      "--bg-panel": "#131f3d",
-      "--bg-hover": "#182750",
-      "--text": "#e8eefc",
-      "--text-2": "#a9b8dc",
-      "--text-3": "#7688b0",
-      "--border": "#263866",
-      "--border-strong": "#34498a",
+      "--bg": "#121317",
+      "--bg-subtle": "#0f1014",
+      "--bg-panel": "#1f2027",
+      "--bg-hover": "#282a33",
+      "--text": "#f3f4f7",
+      "--text-2": "#b7bbc7",
+      "--text-3": "#8a8f9c",
+      "--border": "#31343f",
+      "--border-strong": "#444857",
       "--ring": "var(--accent)",
     });
     expect(css).toMatch(/\.nav-dark \{\s*color-scheme: dark;/);
@@ -299,7 +299,7 @@ describe("tinta sobre el acento: blanca solo si pasa AA (≥ 4.5:1)", () => {
       expect(contraste(s.text, s.tint), `${a}: tinta sobre tint`).toBeGreaterThanOrEqual(4.5);
       expect(contraste(s.text, pagina), `${a}: tinta sobre la página`).toBeGreaterThanOrEqual(4.5);
       // El tono ayuda (un rojo se distingue del azul marino aunque su
-      // luminancia se le acerque); el azul Vocero lleva su propio piso, 1.25.
+      // luminancia se le acerque); el azul de marca lleva su propio piso, 1.25.
       expect(contraste(s.tint, pagina), `${a}: tint`).toBeGreaterThanOrEqual(1.1);
     }
   });

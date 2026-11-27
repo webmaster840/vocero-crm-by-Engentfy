@@ -3,10 +3,12 @@
 @tailwind utilities;
 
 /*
-  Sistema de diseño de Vocero: la misma marca que vocerocrm.com dentro del CRM.
-  Papel frío (#f6f8fc), tinta azul marino, acento azul eléctrico con remate
-  cian, tipografía Archivo para la interfaz, Instrument Serif itálica para los
-  acentos editoriales e IBM Plex Mono para etiquetas y horas.
+  Sistema de diseño de Engentfy CRM (fork de Vocero CRM, MIT) con la marca de
+  engentfy.com: tinta #16171b, líneas #e4e7ee, acento azul #2563eb con el
+  violeta #7c3aed como segundo tono, y la barra lateral en la tinta oscura del
+  sitio. Tipografía geométrica (Urbanist) para la interfaz, Instrument Serif
+  itálica para los acentos editoriales e IBM Plex Mono para etiquetas y horas.
+  El tema por defecto es «Engentfy» (ver src/lib/temas.ts).
 
   El tema activo se selecciona con `data-theme` en <html> (ver src/lib/theme.ts):
   el servidor lo escribe desde la cookie, así que no hay parpadeo.
@@ -61,12 +63,12 @@
     --bubble-out-border: #d8e2dc;
     --bubble-out-text: var(--text);
 
-    /* Acento (default: azul Vocero; el white-label lo sobreescribe) */
-    --accent: #0d5bff;
-    --accent-hover: #0a4de6;
-    --accent-soft: #d3e2ff;
-    --accent-tint: #ebf1ff;
-    --accent-text: #0038d8;
+    /* Acento (default: azul Engentfy; el white-label lo sobreescribe) */
+    --accent: #2563eb;
+    --accent-hover: #1f53c5;
+    --accent-soft: #d8e3fb;
+    --accent-tint: #eef1f9;
+    --accent-text: #1d4ed8;
     --accent-fg: #ffffff;
     /* El acento como TINTA (una hora, un enlace) y como anillo de foco. En
        claro son el acento mismo; en oscuro, sus variantes aclaradas: el
@@ -97,10 +99,10 @@
     --danger-text: #b73535;
     --danger-fg: #ffffff;
 
-    --info: #0d5bff;
-    --info-tint: #ebf1ff;
-    --info-soft: #d3e2ff;
-    --info-text: #0038d8;
+    --info: #2563eb;
+    --info-tint: #eef1f9;
+    --info-soft: #d8e3fb;
+    --info-text: #1d4ed8;
 
     /* Superficies auxiliares */
     --overlay: rgba(4, 16, 46, 0.55);
@@ -184,13 +186,13 @@
     --bubble-in: #e6eee9;
     --bubble-in-border: #e6eee9;
 
-    /* Acento: respaldo con el azul Vocero calculado para este fondo; el
+    /* Acento: respaldo con el azul Engentfy calculado para este fondo; el
        white-label lo recalcula (ver resolveAccentSet en lib/branding). */
-    --accent: #0d5bff;
-    --accent-hover: #3475ff;
-    --accent-soft: #143c82;
-    --accent-tint: #16335e;
-    --accent-text: #6f9eff;
+    --accent: #2563eb;
+    --accent-hover: #487cee;
+    --accent-soft: #1f3f79;
+    --accent-tint: #1d3559;
+    --accent-text: #7ea2f3;
     --accent-fg: #ffffff;
     --accent-ink: var(--accent-text);
     --ring: var(--accent-text);
@@ -252,8 +254,8 @@
   }
 
   /*
-    Sidebar: azul marino fijo, sin importar el tema claro/oscuro del resto de
-    la app (como el lateral de la landing). Redeclara sus neutros directamente
+    Sidebar: la tinta oscura de engentfy.com (#16171b / #0f1014), fija sin
+    importar el tema claro/oscuro del resto de la app. Redeclara sus neutros directamente
     sobre el `<aside>` (ver AppNav) y la barra superior del teléfono, para que
     las clases que ya usan (bg-subtle, border, text-2, text-3,
     hover:bg-accent…) hereden estos valores en vez de los de `:root`.
@@ -266,19 +268,21 @@
   */
   .nav-dark {
     color-scheme: dark;
-    --bg: #0b1327;
-    --bg-subtle: #070e20;
-    --bg-panel: #131f3d;
-    --bg-raised: #131f3d;
-    --bg-hover: #182750;
-    --text: #e8eefc;
-    --text-2: #a9b8dc;
-    --text-3: #7688b0;
-    --text-4: #55648a;
-    --border: #263866;
-    --border-strong: #34498a;
-    --chip-bg: #142040;
-    --row-hover: #111b36;
+    /* Un punto bajo --eg-ink (#16171b): así el azul #2563eb se despega
+       ≥ 3.5:1 y conserva la tinta blanca en el ítem activo. */
+    --bg: #121317;
+    --bg-subtle: #0f1014;
+    --bg-panel: #1f2027;
+    --bg-raised: #1f2027;
+    --bg-hover: #282a33;
+    --text: #f3f4f7;
+    --text-2: #b7bbc7;
+    --text-3: #8a8f9c;
+    --text-4: #5d616e;
+    --border: #31343f;
+    --border-strong: #444857;
+    --chip-bg: #1b1c22;
+    --row-hover: #1a1b20;
     --accent-ink: var(--accent-text);
     --ring: var(--accent);
     --shadow-pop: 0 30px 80px -20px rgba(0, 0, 0, 0.75),
@@ -357,7 +361,8 @@
     height: 460px;
     left: -140px;
     bottom: -180px;
-    background: radial-gradient(circle, rgba(0, 198, 245, 0.14), transparent 65%);
+    /* El violeta de engentfy.com (#7c3aed), el segundo tono de la marca. */
+    background: radial-gradient(circle, rgba(124, 58, 237, 0.14), transparent 65%);
     animation: brand-drift 18s ease-in-out infinite alternate-reverse;
   }
   @keyframes brand-drift {

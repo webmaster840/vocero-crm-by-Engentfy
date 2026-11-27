@@ -11,7 +11,7 @@ import {
 } from "@/lib/branding";
 
 const DARK_BG = "#1a2320";
-const NAV_BG = "#0b1327";
+const NAV_BG = "#121317";
 
 /** Contraste WCAG entre dos hex, para afirmar sobre legibilidad y no sobre
  *  valores concretos: lo que importa es que se LEA, no que dé cierto color. */
@@ -63,20 +63,29 @@ describe("white-label: acento", () => {
     expect(lum).toBeLessThan(0xd0);
   });
 
-  it("hex inválido cae al default (el azul Vocero)", () => {
-    expect(resolveAccentSet("rojo")).toEqual(ACCENT_PRESETS["#0d5bff"]!.set);
+  it("hex inválido cae al default (el azul Engentfy)", () => {
+    expect(resolveAccentSet("rojo")).toEqual(ACCENT_PRESETS["#2563eb"]!.set);
   });
 
-  it("el azul Vocero es el default y trae los valores exactos de la landing", () => {
-    expect(DEFAULT_BRANDING.accent).toBe("#0d5bff");
+  it("el azul Engentfy es el default y trae los valores de engentfy.com", () => {
+    expect(DEFAULT_BRANDING.accent).toBe("#2563eb");
     expect(resolveAccentSet(DEFAULT_BRANDING.accent)).toEqual({
-      accent: "#0d5bff",
-      hover: "#0a4de6",
-      soft: "#d3e2ff",
-      tint: "#ebf1ff",
-      text: "#0038d8",
+      accent: "#2563eb",
+      hover: "#1f53c5",
+      soft: "#d8e3fb",
+      tint: "#eef1f9",
+      text: "#1d4ed8",
       fg: "#ffffff",
     });
+  });
+
+  it("los presets de marca se leen: tinta ≥ 4.5:1 sobre el acento y el texto sobre el tint", () => {
+    for (const hex of ["#2563eb", "#7c3aed"]) {
+      const s = ACCENT_PRESETS[hex]!.set;
+      expect(contrast(s.fg, s.accent)).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(s.text, s.tint)).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(s.accent, "#ffffff")).toBeGreaterThanOrEqual(3);
+    }
   });
 });
 
@@ -95,7 +104,7 @@ describe("white-label: acento en tema oscuro", () => {
     }
   });
 
-  it("el azul Vocero conserva la tinta blanca en oscuro", () => {
+  it("el azul Engentfy conserva la tinta blanca en oscuro", () => {
     expect(resolveAccentSet(DEFAULT_BRANDING.accent, "dark").fg).toBe("#ffffff");
   });
 
@@ -109,7 +118,7 @@ describe("white-label: acento en tema oscuro", () => {
 
   it("hex inválido en oscuro también cae al acento por defecto", () => {
     expect(resolveAccentSet("rojo", "dark")).toEqual(
-      resolveAccentSet("#0d5bff", "dark")
+      resolveAccentSet("#2563eb", "dark")
     );
   });
 
@@ -146,17 +155,15 @@ describe("white-label: barra lateral bicolor (.nav-dark)", () => {
     expect(nav).not.toContain(resolveAccentSet("#3f5972", "light").accent);
   });
 
-  it("con el azul Vocero, la barra se ve como siempre", () => {
-    // La receta de la barra es la de antes: el ítem activo del tema claro no
-    // cambia aunque el tema oscuro de la página sí.
-    expect(resolveNavAccentSet(DEFAULT_BRANDING.accent)).toEqual({
-      accent: "#256bff",
-      hover: "#4883ff",
-      soft: "#122c63",
-      tint: "#0e1e41",
-      text: "#6295ff",
-      fg: "#ffffff",
-    });
+  it("con el azul Engentfy, el ítem activo de la barra es el azul de marca con tinta blanca", () => {
+    // La barra (tinta #121317) está calibrada para que #2563eb se despegue
+    // ≥ 3.5:1 SIN aclararse: si alguien la aclara, el azul se lava y la tinta
+    // pasa a negra. Aquí se cae.
+    const s = resolveNavAccentSet(DEFAULT_BRANDING.accent);
+    expect(s.accent).toBe("#2563eb");
+    expect(s.fg).toBe("#ffffff");
+    expect(contrast(s.accent, NAV_BG)).toBeGreaterThanOrEqual(3.5);
+    expect(contrast(s.text, s.tint)).toBeGreaterThanOrEqual(4.5);
   });
 
   it("sus neutros son SUYOS: no copian al tema oscuro de la página", () => {
@@ -209,14 +216,14 @@ describe("tema oscuro: las superficies se distinguen", () => {
 });
 
 describe("white-label: normalización", () => {
-  it("nombre vacío o nulo → default 'Vocero'; se recorta a 30", () => {
-    expect(normalizeBranding(null).name).toBe("Vocero");
-    expect(normalizeBranding({ name: "   " }).name).toBe("Vocero");
+  it("nombre vacío o nulo → default 'Engentfy CRM'; se recorta a 30", () => {
+    expect(normalizeBranding(null).name).toBe("Engentfy CRM");
+    expect(normalizeBranding({ name: "   " }).name).toBe("Engentfy CRM");
     expect(normalizeBranding({ name: "x".repeat(50) }).name).toHaveLength(30);
   });
 
   it("acento inválido → default", () => {
-    expect(normalizeBranding({ accent: "azul" }).accent).toBe("#0d5bff");
+    expect(normalizeBranding({ accent: "azul" }).accent).toBe("#2563eb");
     expect(normalizeBranding({ accent: "#3F6B66" }).accent).toBe("#3f6b66");
   });
 });

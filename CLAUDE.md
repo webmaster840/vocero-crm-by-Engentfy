@@ -3,6 +3,13 @@
 Lee primero [AGENTS.md](AGENTS.md): el mapa del código y las reglas de
 modificación viven ahí; este archivo solo añade lo específico de Claude Code.
 
+> **Rama `engentfy`**: este fork se personaliza como **Engentfy CRM** solo en
+> la rama `engentfy` (`main` = upstream). Ver la sección «Rama `engentfy`» de
+> AGENTS.md: nombre visible Engentfy CRM, marca en `src/lib/brand.ts`, y los
+> identificadores internos `vocero*` NO se renombran. Donde abajo dice
+> «Vocero» o `#0d5bff`, en esta rama la marca es Engentfy (`#2563eb`, tema
+> por defecto «Engentfy»).
+
 Vocero es un CRM de WhatsApp open source (MIT), self-hosted, con el perfil y el
 conocimiento del agente y un Laboratorio de auto-evaluación. Desde la 2.0 no
 trae agente: contesta un cerebro conectado al lado (Nea u otro). Una

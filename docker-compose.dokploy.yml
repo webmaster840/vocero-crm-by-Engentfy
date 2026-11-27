@@ -1,0 +1,97 @@
+# ============================================================
+# Engentfy CRM — despliegue en Dokploy (Docker Compose)
+#
+# Diferencias con docker-compose.yml (Ruta B):
+#   - Sin Caddy ni puertos publicados: el HTTPS y el dominio los pone el
+#     Traefik de Dokploy (pestaña Domains → servicio `app`, puerto 3000).
+#   - La app se CONSTRUYE desde esta rama (`build: .`): la imagen del fork no
+#     se publica hasta crear un tag vX.Y.Z, y así Dokploy corre siempre el
+#     código de la rama `engentfy`.
+#
+# Variables: pestaña Environment de Dokploy (escribe el .env junto a este
+# archivo). Mínimas: APP_BASE_URL, POSTGRES_PASSWORD, BETTER_AUTH_SECRET,
+# ENCRYPTION_KEY, META_WEBHOOK_VERIFY_TOKEN y BOT_API_KEY.
+# Guía paso a paso: docs/dokploy.md
+# ============================================================
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    expose:
+      - "3000"
+    environment:
+      APP_BASE_URL: ${APP_BASE_URL}
+      DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD}@postgres:5432/vocero
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET}
+      ENCRYPTION_KEY: ${ENCRYPTION_KEY}
+      META_WEBHOOK_VERIFY_TOKEN: ${META_WEBHOOK_VERIFY_TOKEN}
+      META_APP_SECRET: ${META_APP_SECRET:-}
+      META_APP_ID: ${META_APP_ID:-}
+      META_EMBEDDED_CONFIG_ID: ${META_EMBEDDED_CONFIG_ID:-}
+      META_GRAPH_API_VERSION: ${META_GRAPH_API_VERSION:-v25.0}
+      OPENROUTER_API_TOKEN: ${OPENROUTER_API_TOKEN:-}
+      OPENROUTER_BASE_URL: ${OPENROUTER_BASE_URL:-https://openrouter.ai/api}
+      OPENROUTER_MODEL: ${OPENROUTER_MODEL:-}
+      OPENROUTER_JUDGE_MODEL: ${OPENROUTER_JUDGE_MODEL:-}
+      ALLOW_SIGNUP: ${ALLOW_SIGNUP:-}
+      AGENT_COALESCE_MS: ${AGENT_COALESCE_MS:-6000}
+      AGENT_COALESCE_LARGO_MS: ${AGENT_COALESCE_LARGO_MS:-8000}
+      # Opcionales: vacías = apagadas (guía de cada una en .env.example).
+      CHANNELS: ${CHANNELS:-}
+      AGENDA: ${AGENDA:-}
+      ATRIBUCION: ${ATRIBUCION:-}
+      API_V1: ${API_V1:-}
+      BOT_API_KEY: ${BOT_API_KEY:-}
+      # El cerebro: por defecto, el servicio `nea` de abajo. Definidas pero
+      # vacías en Environment = ninguno (bandeja manual).
+      BRAIN_HEALTH_URL: ${BRAIN_HEALTH_URL-http://nea:8000/health}
+      BRAIN_DISPATCH_URL: ${BRAIN_DISPATCH_URL-http://nea:8000/vocero/dispatch}
+      MEDIA_STORE: ${MEDIA_STORE:-}
+      MEDIA_BUCKET_ENDPOINT: ${MEDIA_BUCKET_ENDPOINT:-}
+      MEDIA_BUCKET_NAME: ${MEDIA_BUCKET_NAME:-}
+      MEDIA_BUCKET_REGION: ${MEDIA_BUCKET_REGION:-us-east-1}
+      MEDIA_BUCKET_KEY_ID: ${MEDIA_BUCKET_KEY_ID:-}
+      MEDIA_BUCKET_SECRET: ${MEDIA_BUCKET_SECRET:-}
+    volumes:
+      # Adjuntos, logo e icono (la imagen trae MEDIA_DIR=/data/media).
+      - engentfy_app_data:/data
+    depends_on:
+      postgres:
+        condition: service_healthy
+    # el HEALTHCHECK vive en el Dockerfile (/api/health)
+
+  # El agente (Nea, MIT, del autor original): misma base, esquema `nea`. Le
+  # habla al CRM por la red interna, sin dominio público.
+  nea:
+    image: ghcr.io/kevinrivm/nea-agent:${NEA_VERSION:-2.0.2}
+    restart: unless-stopped
+    environment:
+      CRM_BASE_URL: http://app:3000
+      CRM_BOT_API_KEY: ${BOT_API_KEY:-}
+      DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD}@postgres:5432/vocero
+      DATABASE_SCHEMA: nea
+      LLM_MODEL: ${OPENROUTER_MODEL:-z-ai/glm-5.3-flash}
+      # Mientras pruebas: tu número. Vacía = Nea le contesta a todos.
+      ALLOWED_WA_IDS: ${ALLOWED_WA_IDS:-}
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: vocero
+    volumes:
+      - engentfy_pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d vocero"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  engentfy_pg:
+  engentfy_app_data:

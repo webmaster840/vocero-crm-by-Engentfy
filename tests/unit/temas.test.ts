@@ -129,9 +129,19 @@ describe("062 — tema propio", () => {
 describe("062 — qué apariencia vale", () => {
   const negocio = { tema: "papel", letra: "inter", tamano: "grande", densidad: "compacta" };
 
-  it("sin cookie vale la del negocio; sin negocio, la de Vocero", () => {
+  it("sin cookie vale la del negocio; sin negocio, la de Engentfy", () => {
     expect(resolverApariencia(null, negocio)).toEqual({ apariencia: negocio, propia: false });
     expect(resolverApariencia(undefined, null).apariencia).toEqual(APARIENCIA_POR_DEFECTO);
+    expect(APARIENCIA_POR_DEFECTO.tema).toBe("engentfy");
+    expect(TEMAS.engentfy.pareja).toBe("engentfy-oscuro");
+  });
+
+  it("los ids de los temas de Vocero siguen siendo válidos (cookies y apariencias guardadas)", () => {
+    const guardada = { tema: "vocero", letra: "urbanist", tamano: "normal", densidad: "normal" };
+    expect(resolverApariencia(null, guardada).apariencia).toEqual(guardada);
+    for (const id of ["vocero", "vocero-oscuro"] as const) {
+      expect(TEMAS[id].nombre).not.toMatch(/vocero/i);
+    }
   });
 
   it("la cookie válida de la persona gana", () => {

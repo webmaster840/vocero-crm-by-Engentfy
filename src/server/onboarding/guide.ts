@@ -47,7 +47,7 @@ export type Guide = {
 
 /** 036 — A dónde lleva «Conecta tu agente»: la receta del par. */
 export const GUIA_DEL_PAR =
-  "https://github.com/kevinrivm/vocero-crm/blob/main/docs/migrar-a-2.0.md#el-par-crm--nea";
+  "https://github.com/webmaster840/vocero-crm-by-Engentfy/blob/engentfy/docs/migrar-a-2.0.md#el-par-crm--nea";
 
 const ready = (s: ReadinessStep | undefined) => s?.status === "ready";
 
@@ -96,7 +96,7 @@ export function guideFrom(status: OnboardingStatus): Guide {
       key: "brain",
       title: "Conecta tu agente",
       description:
-        "Vocero no trae agente: contesta el que conectas al lado (Nea, o el tuyo). Sin agente, Vocero funciona como bandeja manual y contestas tú.",
+        "Engentfy CRM no trae agente: contesta el que conectas al lado (Nea, o el tuyo). Sin agente, Engentfy CRM funciona como bandeja manual y contestas tú.",
       done: ready(brain),
       href: GUIA_DEL_PAR,
       cta: "Cómo conectarlo",

@@ -1,9 +1,9 @@
 {
   "name": "vocero",
   "version": "0.1.0",
-  "description": "Configura y opera tu Vocero CRM desde Claude: el MCP de Vocero y la guía para configurar el agente de WhatsApp.",
+  "description": "Configura y opera tu Engentfy CRM desde Claude: el MCP de Engentfy CRM y la guía para configurar el agente de WhatsApp.",
   "author": {
-    "name": "Vocero"
+    "name": "Engentfy"
   },
-  "homepage": "https://vocerocrm.com"
+  "homepage": "https://engentfy.com"
 }

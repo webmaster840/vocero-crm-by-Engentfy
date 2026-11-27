@@ -101,7 +101,8 @@ describe("la ruta del icono dibuja un PNG del tamaño pedido", () => {
   };
 
   it.each([
-    ["Vocero", 192, "any"],
+    ["Engentfy CRM", 192, "any"],
+    ["Engentfy CRM", 512, "maskable"],
     ["Ferretería El Martillo", 512, "maskable"],
     ["Taller Ruiz", 180, "any"],
   ] as const)("%s · %i · %s", async (name, size, purpose) => {

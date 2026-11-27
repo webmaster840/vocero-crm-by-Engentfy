@@ -9,7 +9,8 @@ name: CI
 on:
   pull_request:
   push:
-    branches: [main]
+    # `engentfy` es la rama de producto de Engentfy CRM en este fork.
+    branches: [main, engentfy]
 
 # Tres pushes seguidos a un PR no necesitan tres corridas: manda la última.
 # En `main` no se cancela nada — ahí el historial de qué pasó importa.

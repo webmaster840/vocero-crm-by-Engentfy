@@ -7,17 +7,17 @@ name: Imagen
 #   ahora el CI nunca construía la imagen, y el primero en enterarse de un
 #   Dockerfile roto era quien desplegaba.
 # - Al crear un tag `vX.Y.Z` se PUBLICA en GitHub Container Registry:
-#   ghcr.io/kevinrivm/vocero-crm:X.Y.Z (y X.Y, y `latest` si no es
+#   ghcr.io/webmaster840/vocero-crm-by-engentfy:X.Y.Z (y X.Y, y `latest` si no es
 #   prerelease). Es lo que instala el starter: Coolify descarga la imagen en
 #   vez de construirla en el VPS (minutos de build y RAM que un VPS chico no
-#   tiene).
+#   tiene). En este fork el tag se crea sobre la rama `engentfy`.
 #
 # El commit se hornea como build arg (SOURCE_COMMIT): es lo que hace que
 # /api/health diga `commitVerified: true`.
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, engentfy]
     tags: ["v*"]
 
 # Tres pushes seguidos a un PR no necesitan tres builds: manda el último. En
