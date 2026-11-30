@@ -131,10 +131,26 @@ async function verify(data: VerifyInput): Promise<Check> {
   // Meta: el token debe ser de ESA página. Un token de otra guardaría
   // credenciales que reciben webhooks de una y contestan por otra.
   try {
-    const res = await graphRequest<{ id?: string; name?: string }>(
-      `${data.pageId}?fields=id,name`,
-      { token: data.token }
-    );
+    // `metadata=1` dice qué es el objeto. Engentfy: con un token de sistema
+    // Graph también lee el portafolio de negocio, y su ID se colaba como si
+    // fuera la página; los eventos llegaban y se descartaban por «cuenta
+    // desconocida».
+    const res = await graphRequest<{
+      id?: string;
+      name?: string;
+      metadata?: { type?: string };
+    }>(`${data.pageId}?fields=id,name&metadata=1`, { token: data.token });
+    const tipo = res.metadata?.type;
+    if (tipo && tipo !== "page") {
+      return {
+        ok: false,
+        status: 422,
+        code: "no_es_pagina",
+        message:
+          `El ID ${data.pageId} es de un objeto «${tipo}» (por ejemplo, el portafolio de negocio), ` +
+          "no de una página de Facebook. Usa el ID de la página: en la página, Información → Transparencia de la página, o en Meta Business Suite → Configuración → Páginas.",
+      };
+    }
     if (res.id && res.id !== data.pageId) {
       return {
         ok: false,
@@ -162,7 +178,17 @@ function translate(err: unknown, invalidMessage: string): Check {
         message: "No se pudo contactar la plataforma; intenta de nuevo",
       };
     }
-    return { ok: false, status: 422, code: "invalid_token", message: invalidMessage };
+    // Engentfy: el motivo de Meta («Object … does not exist … missing
+    // permissions», «Invalid OAuth access token»…) dice si el token es de
+    // otra página, de un usuario sin acceso o está mal copiado. Meta no
+    // repite el token en sus mensajes de error.
+    const motivo = err.message.trim().slice(0, 240);
+    return {
+      ok: false,
+      status: 422,
+      code: "invalid_token",
+      message: motivo ? `${invalidMessage}. Meta responde: «${motivo}»` : invalidMessage,
+    };
   }
   throw err;
 }
