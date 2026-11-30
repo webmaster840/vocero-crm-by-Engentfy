@@ -5,7 +5,9 @@
 **Created**: 2026-11-30
 
 **Status**: Implementada; unitarias (`tests/unit/widget-web*.test.ts`) y arnés
-`scripts/e2e-widget-web.mjs` (guion `tests/e2e/us-widget-web.md`).
+`scripts/e2e-widget-web.mjs` (guion `tests/e2e/us-widget-web.md`) en verde
+contra la app con mocks (30/30, 2026-11-30, Edge del sistema con
+`E2E_BROWSER_CHANNEL=msedge`).
 
 **Carril**: completo. Tabla nueva (`web_widget`, migración `0033_widget_web`)
 y un contrato público nuevo (`/widget.js` + `/api/widget/*`).

@@ -225,7 +225,7 @@ async function main() {
     const texto = `Hi, I want a quote for a website #${RUN}`;
     await caja.fill(texto);
     await caja.press("Enter");
-    ok("el mensaje del visitante se ve en el widget", await page.getByText(texto).isVisible());
+    ok("el mensaje del visitante se ve en el widget", await page.getByText(texto, { exact: true }).isVisible());
 
     // --- 3. La Bandeja ----------------------------------------------------
     conv = await hasta(async () => {
@@ -268,7 +268,7 @@ async function main() {
     // --- 6. Recargar conserva la conversación ------------------------------
     await page.reload();
     await page.getByRole("button", { name: /^Open chat/ }).click();
-    const persiste = await page.getByText(texto).waitFor({ timeout: 10000 }).then(() => true, () => false);
+    const persiste = await page.getByText(texto, { exact: true }).waitFor({ timeout: 10000 }).then(() => true, () => false);
     ok("al volver, el visitante ve su conversación", persiste);
     ok("no vuelve a pedir nombre y correo", !(await page.getByPlaceholder("Your name").isVisible()));
 
