@@ -1,5 +1,6 @@
 import { apiRoot } from "@/lib/ai/presets";
 import { resolveAiProvider } from "@/lib/ai/provider";
+import { esGeminiOpenAi, recordarFirmas, reponerFirmas } from "@/lib/ai/thought-signatures";
 import { marcarEstadoPorRespuesta } from "@/server/ai/credentials";
 
 /**
@@ -15,6 +16,12 @@ import { marcarEstadoPorRespuesta } from "@/server/ai/credentials";
  * No interpreta el cuerpo: se reenvía como llegó. Entenderlo convertiría al
  * CRM en un mini-OpenRouter que hay que actualizar cada vez que un proveedor
  * agrega un campo.
+ *
+ * Única excepción (Engentfy): las firmas de pensamiento de Gemini 3 en
+ * `chat/completions`. El proveedor las emite en cada llamada a herramienta y
+ * las exige de vuelta; el cerebro las pierde al reconstruir el historial. El
+ * proxy las recuerda al volver la respuesta y las repone al reenviar, sin
+ * tocar el cuerpo cuando no falta nada. Ver `src/lib/ai/thought-signatures.ts`.
  *
  * Sin lista de modelos permitidos, a diferencia de cloud (spec 036, D4): allá
  * el cerebro puede ser de un tercero; aquí lo pone quien instala y entra con
@@ -50,6 +57,17 @@ export async function pensarPorElCerebro(input: {
   }
   const { provider } = r;
 
+  // Gemini 3: repone las firmas de pensamiento que el cerebro no devolvió.
+  const esChat = /(^|\/)chat\/completions$/.test(input.ruta);
+  const esJson = !input.contentType || /json/i.test(input.contentType);
+  const cuerpoSaliente =
+    esChat && esJson
+      ? reponerFirmas(input.cuerpoCrudo, {
+          scope: input.organizationId,
+          relleno: esGeminiOpenAi(provider.baseUrl),
+        }).cuerpo
+      : input.cuerpoCrudo;
+
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), LLM_PROXY_TIMEOUT_MS);
   try {
@@ -60,10 +78,14 @@ export async function pensarPorElCerebro(input: {
         Authorization: `Bearer ${provider.token}`,
         "Content-Type": input.contentType ?? "application/json",
       },
-      body: input.cuerpoCrudo,
+      body: cuerpoSaliente,
       signal: controller.signal,
     });
     const cuerpo = await res.text();
+    const contentType = res.headers.get("content-type") ?? "application/json";
+
+    // Gemini 3: guarda las firmas de esta respuesta para el siguiente turno.
+    if (res.ok && esChat) recordarFirmas(cuerpo, contentType, input.organizationId);
 
     // El estado de la credencial lo dicta quien cobra. El respaldo del
     // entorno no tiene fila que pausar. `.catch`: un fallo al escribir el
@@ -78,7 +100,7 @@ export async function pensarPorElCerebro(input: {
       ok: true,
       status: res.status,
       cuerpo,
-      contentType: res.headers.get("content-type") ?? "application/json",
+      contentType,
     };
   } catch (err) {
     // Timeout o red: no fue el proveedor quien rechazó la llave, no se pausa.

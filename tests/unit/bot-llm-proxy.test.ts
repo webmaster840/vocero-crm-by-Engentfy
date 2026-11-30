@@ -139,6 +139,68 @@ describe("/api/bot/llm — el reenvío", () => {
     expect(marcarEstadoPorRespuesta).not.toHaveBeenCalled();
   });
 
+  it("Gemini 3: la firma de pensamiento que emitió el proveedor vuelve en el turno siguiente", async () => {
+    const { olvidarFirmas } = await import("@/lib/ai/thought-signatures");
+    olvidarFirmas();
+    resolveAiProvider.mockResolvedValue({
+      ok: true,
+      provider: {
+        source: "org",
+        baseUrl: "https://generativelanguage.googleapis.com/v1beta/openai",
+        model: "models/gemini-3.8-flash",
+        judgeModel: "models/gemini-3.8-flash",
+        token: LLAVE_IA,
+      },
+    });
+    const llamada = { id: "call_7", type: "function", function: { name: "move_stage", arguments: '{"stage":"Interesado"}' } };
+    // 1) El proveedor contesta con una herramienta firmada.
+    fetchMock.mockImplementationOnce(async () =>
+      new Response(
+        JSON.stringify({
+          choices: [{ message: { role: "assistant", tool_calls: [{ ...llamada, extra_content: { google: { thought_signature: "FIRMA-REAL" } } }] } }],
+        }),
+        { status: 200, headers: { "content-type": "application/json" } }
+      )
+    );
+    await peticion({ authorization: `Bearer ${LLAVE_BOT}` });
+
+    // 2) El cerebro reenvía el historial SIN la firma.
+    const historial = JSON.stringify({
+      model: "models/gemini-3.8-flash",
+      messages: [
+        { role: "user", content: "hola" },
+        { role: "assistant", content: null, tool_calls: [llamada] },
+        { role: "tool", tool_call_id: "call_7", content: '{"ok":true}' },
+      ],
+    });
+    await POST(
+      new Request("http://crm.test/api/bot/llm/chat/completions", {
+        method: "POST",
+        headers: { "content-type": "application/json", authorization: `Bearer ${LLAVE_BOT}` },
+        body: historial,
+      }),
+      { params: Promise.resolve({ ruta: ["chat", "completions"] }) }
+    );
+    const enviado = JSON.parse((fetchMock.mock.calls[1] as [string, RequestInit])[1].body as string);
+    expect(enviado.messages[1].tool_calls[0].extra_content.google.thought_signature).toBe("FIRMA-REAL");
+    expect(enviado.messages[2]).toEqual({ role: "tool", tool_call_id: "call_7", content: '{"ok":true}' });
+  });
+
+  it("con otro proveedor, un historial sin firmas viaja tal cual", async () => {
+    const historial = JSON.stringify({
+      messages: [{ role: "assistant", tool_calls: [{ id: "x1", type: "function", function: { name: "f", arguments: "{}" } }] }],
+    });
+    await POST(
+      new Request("http://crm.test/api/bot/llm/chat/completions", {
+        method: "POST",
+        headers: { "content-type": "application/json", authorization: `Bearer ${LLAVE_BOT}` },
+        body: historial,
+      }),
+      { params: Promise.resolve({ ruta: ["chat", "completions"] }) }
+    );
+    expect((fetchMock.mock.calls[0] as [string, RequestInit])[1].body).toBe(historial);
+  });
+
   it("la llave de IA no aparece en ninguna respuesta, ni en los errores", async () => {
     const vistas: string[] = [];
     vistas.push(await (await peticion({ authorization: `Bearer ${LLAVE_BOT}` })).text());
