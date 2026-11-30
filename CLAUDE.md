@@ -47,6 +47,7 @@ es in-process.
 | Las personas o el juez del Laboratorio | `src/server/lab/personas.ts` · `src/server/lab/judge.ts` |
 | El canal WhatsApp (Graph API) | `src/lib/meta/` (cliente único) + `src/server/whatsapp/` |
 | Los canales opcionales (Instagram, Messenger; ADR-001) | `src/lib/channels.ts` (catálogo) · `src/server/channels/` (capacidades y bandera `CHANNELS`) · `src/server/instagram/` · `src/server/messenger/` · `src/server/zernio/` (transporte y firma de la API unificada, compartido) |
+| El widget de chat del sitio web (canal `web`, 080) | `src/server/web/` (puerta de la API pública en `http.ts`, script embebible en `script.ts`) · rutas `src/app/widget.js/` y `src/app/api/widget/*` · Ajustes en `src/components/settings/web-widget-client.tsx` · guía [docs/widget-web.md](docs/widget-web.md) · spec [080](specs/080-widget-web/spec.md) |
 | Campos/tablas | `src/lib/db/schema.ts` → `pnpm db:generate` → migración nueva en `drizzle/` |
 | La ingesta/envío de mensajes | `src/server/inbox/` (ingest idempotente, send con guard de sandbox, ventana 24h) |
 | Cómo se identifica a un contacto | `src/server/inbox/identity.ts` (teléfono normalizado o `bsuid:<id>`) |

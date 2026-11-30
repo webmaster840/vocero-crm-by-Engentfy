@@ -24,6 +24,14 @@ export function formatRemainingLong(ms: number): string {
   return formatRemaining(ms);
 }
 
+/**
+ * 080 — Un canal sin ventana (el widget web) la reporta como
+ * `Number.MAX_SAFE_INTEGER` ms (`windowRemainingMs`): no hay plazo que contar.
+ */
+export function sinVentana(ms: number): boolean {
+  return ms >= Number.MAX_SAFE_INTEGER / 2;
+}
+
 export function formatRemaining(ms: number): string {
   const totalMin = Math.floor(ms / 60000);
   const h = Math.floor(totalMin / 60);

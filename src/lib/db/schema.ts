@@ -129,7 +129,7 @@ export const contact = pgTable(
      * 014: canal por el que vive este contacto. Aditivo y con default: toda
      * fila existente sigue significando exactamente lo mismo.
      */
-    channel: text("channel", { enum: ["whatsapp", "instagram", "messenger", "tiktok"] })
+    channel: text("channel", { enum: ["whatsapp", "instagram", "messenger", "tiktok", "web"] })
       .notNull()
       .default("whatsapp"),
     /**
@@ -364,7 +364,7 @@ export const conversation = pgTable(
      * 014: canal de la conversacion. Denormalizado del contacto a proposito:
      * el ruteo de salida y el filtro de la bandeja lo leen en cada mensaje.
      */
-    channel: text("channel", { enum: ["whatsapp", "instagram", "messenger", "tiktok"] })
+    channel: text("channel", { enum: ["whatsapp", "instagram", "messenger", "tiktok", "web"] })
       .notNull()
       .default("whatsapp"),
     /**
@@ -732,6 +732,48 @@ export const tiktokCredentials = pgTable(
   (t) => [
     uniqueIndex("tiktok_credentials_org_uq").on(t.organizationId),
     uniqueIndex("tiktok_credentials_account_ref_uq").on(t.accountRef),
+  ]
+);
+
+/**
+ * 080 — El widget de chat para el sitio web del negocio (canal `web`).
+ *
+ * No hay credenciales de un tercero: el canal es el propio CRM. Lo que hay es
+ * una llave PÚBLICA (`public_key`, viaja en el snippet que el dueño pega en
+ * su sitio; no es un secreto, solo dice a qué organización va el chat) y la
+ * lista de orígenes desde los que el navegador puede usarlo (CORS). Una fila
+ * por organización; existe solo después de abrir Ajustes → Widget web.
+ */
+export const webWidget = pgTable(
+  "web_widget",
+  {
+    id: text("id").primaryKey(),
+    organizationId: text("organization_id")
+      .notNull()
+      .references(() => organization.id, { onDelete: "cascade" }),
+    /** El interruptor del dueño. Apagado, la API del widget responde 404. */
+    enabled: boolean("enabled").notNull().default(false),
+    /** `wpk_…`: va en el snippet. Rotarla deja muerto el snippet viejo. */
+    publicKey: text("public_key").notNull(),
+    /**
+     * Orígenes permitidos (`https://engentfy.com`, `https://*.engentfy.com`).
+     * Vacío = solo el propio CRM (la vista previa de Ajustes).
+     */
+    allowedOrigins: jsonb("allowed_origins").$type<string[]>().notNull().default([]),
+    /** Saludo en inglés; null = el de fábrica. */
+    greetingEn: text("greeting_en"),
+    /** Saludo en español; null = el de fábrica. */
+    greetingEs: text("greeting_es"),
+    /** Pedir nombre y correo antes de chatear: no, opcional u obligatorio. */
+    askContact: text("ask_contact", { enum: ["off", "optional", "required"] })
+      .notNull()
+      .default("optional"),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+    updatedAt: timestamp("updated_at").notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("web_widget_org_uq").on(t.organizationId),
+    uniqueIndex("web_widget_public_key_uq").on(t.publicKey),
   ]
 );
 

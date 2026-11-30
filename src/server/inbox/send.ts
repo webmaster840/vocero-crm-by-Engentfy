@@ -32,6 +32,8 @@ import {
   type TiktokCredentials,
 } from "@/server/tiktok/credentials";
 import { sendTiktokText } from "@/server/tiktok/send";
+import { dejarDeEscribir } from "@/server/web/escribiendo";
+import { nanoid } from "nanoid";
 import { prepararAudioSaliente } from "@/server/whatsapp/nota-de-voz";
 import {
   cabeOtroMensaje,
@@ -104,6 +106,11 @@ type SendTarget = {
   messenger?: MessengerCredentials;
   /** 022: presente solo en conversaciones de TikTok. */
   tiktok?: TiktokCredentials;
+  /**
+   * 080: conversación del widget web. No hay transporte: el mensaje queda en
+   * el hilo y el widget lo recoge (`server/web/mensajes.ts`).
+   */
+  web?: true;
   /**
    * 024: el envío sale con la etiqueta de agente humano. Lo decide el
    * pre-vuelo (`assertReplyWindow`), no cada canal por su cuenta.
@@ -298,6 +305,25 @@ async function prepareSend(
       destinatario: { to: ttRecipient },
       recipient: ttRecipient,
       tiktok: ttCreds,
+    };
+  }
+
+  // 080: el widget web. El transporte es el propio CRM, así que no hay
+  // credenciales que revisar ni ventana que cierre: basta con que el canal
+  // esté encendido en esta instancia.
+  if (row.conversation.channel === "web") {
+    if (!isChannelEnabled("web")) {
+      throw new SendError(
+        "not_connected",
+        "El widget web está desactivado en esta instancia"
+      );
+    }
+    return {
+      conversation: row.conversation,
+      credentials: null,
+      destinatario: { to: row.contact.waIdentity },
+      recipient: row.contact.waIdentity,
+      web: true,
     };
   }
 
@@ -538,7 +564,11 @@ export async function sendText(input: {
       ? await callMessengerSend(target, text)
       : target.tiktok
         ? await callTiktokSend(target, text)
-        : await enviarPorWhatsappConRespaldo();
+        : target.web
+          ? // 080: sin plataforma; el id existe para el índice único y para
+            // que el mensaje cuente como entregado al canal.
+            `web_out_${nanoid(20)}`
+          : await enviarPorWhatsappConRespaldo();
 
   const messageId = await persistOutbound({
     organizationId: input.organizationId,
@@ -556,6 +586,9 @@ export async function sendText(input: {
     origin: input.aiGenerated ? "ai" : "operator",
     cita,
   });
+
+  // 080: la respuesta ya está en el hilo; el «escribiendo…» del widget sobra.
+  if (target.web) dejarDeEscribir(input.conversationId);
 
   return { messageId };
 }

@@ -148,6 +148,27 @@ export const CHANNEL_CAPABILITIES: Record<Channel, ChannelCapabilities> = {
     deliveryReceipts: false,
     quoteReplies: false,
   },
+  /**
+   * 080: el widget de chat del sitio web. El transporte es el propio CRM (el
+   * widget pregunta por las respuestas), así que no hay plataforma que cierre
+   * una ventana: el negocio puede contestar cuando sea y el visitante lo lee
+   * al volver. Solo texto, sin formato (el widget lo dibuja como texto plano
+   * y hace clicables los enlaces), y la aceptación es la confirmación.
+   */
+  web: {
+    label: CHANNEL_LABEL.web,
+    windowMs: null,
+    outsideWindow: "none",
+    humanAgentWindowMs: null,
+    textFormat: "plain",
+    maxTextBytes: null,
+    maxTextChars: 4096,
+    maxOutboundPerWindow: null,
+    outboundMedia: false,
+    structuredMessages: false,
+    deliveryReceipts: false,
+    quoteReplies: false,
+  },
 };
 
 /**

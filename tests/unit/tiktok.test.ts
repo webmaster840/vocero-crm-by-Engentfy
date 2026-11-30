@@ -58,9 +58,10 @@ function evento(over: Record<string, unknown> = {}) {
 }
 
 describe("022 · TikTok en el catálogo de canales", () => {
-  it("existe, va al final, se enciende con CHANNELS y tiene nombre y distintivo", () => {
+  it("existe, va tras los canales de Meta, se enciende con CHANNELS y tiene nombre y distintivo", () => {
     expect(isChannel("tiktok")).toBe(true);
-    expect(CHANNEL_ORDER.at(-1)).toBe("tiktok");
+    // 080: el widget web va después; TikTok sigue tras los de Meta.
+    expect(CHANNEL_ORDER.indexOf("tiktok")).toBe(CHANNEL_ORDER.indexOf("messenger") + 1);
     expect(CHANNEL_LABEL.tiktok).toBe("TikTok");
     expect(parseChannels("whatsapp,tiktok").has("tiktok")).toBe(true);
     expect(parseChannels("whatsapp,instagram,messenger").has("tiktok")).toBe(false);

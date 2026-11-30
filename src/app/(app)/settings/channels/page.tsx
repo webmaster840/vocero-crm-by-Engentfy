@@ -7,6 +7,9 @@ export const dynamic = "force-dynamic";
 
 export default function ChannelsSettingsPage() {
   // Con WhatsApp solo esta pantalla no existe en esta instancia (ADR-001).
-  if (!ZERNIO_CHANNELS.some((c) => isChannelEnabled(c))) notFound();
+  // 080: el widget web también cuenta como canal extra.
+  if (!ZERNIO_CHANNELS.some((c) => isChannelEnabled(c)) && !isChannelEnabled("web")) {
+    notFound();
+  }
   return <ChannelsClient />;
 }

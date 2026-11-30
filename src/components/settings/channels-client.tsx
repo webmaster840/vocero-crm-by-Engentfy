@@ -32,7 +32,7 @@ type Health = { level: Level; message: string };
 type Row = {
   channel: Channel;
   connected: boolean;
-  source: "meta" | "zernio" | null;
+  source: "meta" | "zernio" | "widget" | null;
   account: string | null;
   status: "connected" | "reconnect_required" | null;
   lastInboundAt: string | null;
@@ -47,6 +47,7 @@ const SETTINGS_HREF: Record<Channel, string> = {
   instagram: "/settings/instagram",
   messenger: "/settings/messenger",
   tiktok: "/settings/tiktok",
+  web: "/settings/web-widget",
 };
 
 const DOT: Record<Level, string> = {
@@ -202,7 +203,12 @@ export function ChannelsClient() {
                     {r.channel !== "whatsapp" && (
                       <span className="text-text-2">
                         {" "}
-                        · {r.source === "zernio" ? "por Zernio" : "app propia de Meta"}
+                        ·{" "}
+                        {r.source === "zernio"
+                          ? "por Zernio"
+                          : r.source === "widget"
+                            ? "widget en tu sitio"
+                            : "app propia de Meta"}
                       </span>
                     )}
                   </dd>

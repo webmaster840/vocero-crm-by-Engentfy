@@ -26,6 +26,7 @@ import {
   citaDe,
   formatBytes,
   formatRemaining,
+  sinVentana,
   formatRemainingLong,
 } from "./helpers";
 import { QuoteBlock } from "./quote-block";
@@ -886,7 +887,10 @@ export function Composer({
         <p className="font-mono text-[10.5px] tracking-[0.04em] text-text-3">
           {soloPersona
             ? `Ventana humana · quedan ${formatRemainingLong(human!.remainingMs)}`
-            : `Ventana abierta · quedan ${formatRemaining(conversation.windowRemainingMs)}`}
+            : sinVentana(conversation.windowRemainingMs)
+              ? // 080: el widget web no tiene ventana; contar horas sería ruido.
+                "Sin ventana · contesta cuando quieras"
+              : `Ventana abierta · quedan ${formatRemaining(conversation.windowRemainingMs)}`}
         </p>
       </div>
     </div>

@@ -7,6 +7,7 @@ import { getInstagramCredentialsByOrg } from "@/server/instagram/credentials";
 import { getMessengerCredentialsByOrg } from "@/server/messenger/credentials";
 import { getCredentialsByOrg } from "@/server/whatsapp/credentials";
 import { webhookVerifyToken } from "@/server/whatsapp/webhook-url";
+import { widgetDeLaOrganizacion } from "@/server/web/widget";
 import {
   zernioConnectionsOfOrg,
   type ZernioConnection,
@@ -38,7 +39,8 @@ import {
 export type ChannelStatus = {
   channel: Channel;
   connected: boolean;
-  source: "meta" | "zernio" | null;
+  /** 080: `widget` = el chat del sitio web, que no pasa por ningún tercero. */
+  source: "meta" | "zernio" | "widget" | null;
   /** La cuenta, el número o la página, como lo reconoce una persona. */
   account: string | null;
   status: "connected" | "reconnect_required" | null;
@@ -109,12 +111,13 @@ function saludDe(conn: ZernioConnection, lectura: Lectura): ChannelStatus["healt
 
 export async function channelsStatus(organizationId: string): Promise<ChannelStatus[]> {
   const encendidos = enabledChannels();
-  const [ultimos, wa, ig, fb, zernio] = await Promise.all([
+  const [ultimos, wa, ig, fb, zernio, widget] = await Promise.all([
     lastInboundByChannel(organizationId),
     getCredentialsByOrg(organizationId),
     encendidos.has("instagram") ? getInstagramCredentialsByOrg(organizationId) : null,
     encendidos.has("messenger") ? getMessengerCredentialsByOrg(organizationId) : null,
     zernioConnectionsOfOrg(organizationId),
+    encendidos.has("web") ? widgetDeLaOrganizacion(organizationId) : null,
   ]);
 
   // Una lectura por llave, no por canal: lo normal es que los tres compartan una.
@@ -135,6 +138,21 @@ export async function channelsStatus(organizationId: string): Promise<ChannelSta
         source: wa ? "meta" : null,
         account: wa?.displayPhoneNumber ?? null,
         status: wa?.status ?? null,
+        health: null,
+      });
+      continue;
+    }
+
+    // 080: el widget web «está conectado» cuando el dueño lo encendió; su
+    // cuenta son los sitios desde los que se puede usar.
+    if (channel === "web") {
+      const encendido = Boolean(widget?.enabled);
+      filas.push({
+        ...base,
+        connected: encendido,
+        source: encendido ? "widget" : null,
+        account: encendido ? sitiosDelWidget(widget?.allowedOrigins ?? []) : null,
+        status: encendido ? "connected" : null,
         health: null,
       });
       continue;
@@ -175,4 +193,10 @@ export async function channelsStatus(organizationId: string): Promise<ChannelSta
     });
   }
   return filas;
+}
+
+/** Los sitios del widget como los reconoce una persona: los dominios, sin esquema. */
+function sitiosDelWidget(origenes: readonly string[]): string {
+  if (origenes.length === 0) return "Sin sitios permitidos (solo la vista previa)";
+  return origenes.map((o) => o.replace(/^https?:\/\//, "")).join(", ");
 }

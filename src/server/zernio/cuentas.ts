@@ -16,7 +16,8 @@ import { zernioFetch } from "@/server/zernio";
  */
 
 /** Los canales que llegan por Zernio. */
-export type ZernioChannel = Exclude<Channel, "whatsapp">;
+/** 080: el widget web tampoco pasa por Zernio: su transporte es el propio CRM. */
+export type ZernioChannel = Exclude<Channel, "whatsapp" | "web">;
 
 /** Cómo llama Zernio a la plataforma de cada canal. */
 export const ZERNIO_PLATFORMS: Record<ZernioChannel, readonly string[]> = {

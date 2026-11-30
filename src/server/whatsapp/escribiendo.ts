@@ -2,6 +2,7 @@ import { and, desc, eq, isNotNull } from "drizzle-orm";
 import { getDb, schema } from "@/lib/db";
 import { graphRequest } from "@/lib/meta/client";
 import { getCredentialsByOrg } from "@/server/whatsapp/credentials";
+import { marcarEscribiendo } from "@/server/web/escribiendo";
 
 export type ResultadoEscribiendo =
   | { ok: true }
@@ -26,6 +27,12 @@ export async function mostrarEscribiendo(
   try {
     // Sandbox del Laboratorio: jamás toca la API real (guardrail del repo).
     if (conv.isTest) return { ok: false, reason: "sandbox" };
+    // 080: en el widget web lo dibuja el propio widget; el CRM solo recuerda
+    // hasta cuándo (`server/web/escribiendo.ts`).
+    if (conv.channel === "web") {
+      marcarEscribiendo(conv.id);
+      return { ok: true };
+    }
     // Instagram, Messenger y TikTok no tienen este indicador por esta vía.
     if (conv.channel !== "whatsapp") return { ok: false, reason: "canal_sin_soporte" };
 
