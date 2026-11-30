@@ -31,6 +31,9 @@ export const GET = withAuth(async () => {
     verifyToken: env.META_WEBHOOK_VERIFY_TOKEN,
     isHttps: url.startsWith("https://"),
     signatureLayer: Boolean(env.META_APP_SECRET),
+    // Engentfy: el secreto de la app de Instagram (Instagram Login) firma los
+    // webhooks de Instagram en ese modo. Solo se dice si existe.
+    instagramSecret: Boolean(env.META_INSTAGRAM_APP_SECRET?.trim()),
   });
 });
 

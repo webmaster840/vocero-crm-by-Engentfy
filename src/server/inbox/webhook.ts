@@ -37,6 +37,27 @@ export function isValidSignature(
   return safeEqual(signatureHeader.slice("sha256=".length), expected);
 }
 
+/**
+ * Capa 2 con varios secretos posibles: vale si la firma es de CUALQUIERA de
+ * los configurados. Los vacíos no cuentan; sin ninguno, la capa está
+ * desactivada, igual que `isValidSignature`.
+ *
+ * Engentfy — la usa Instagram: con «Instagram API with Instagram Login» Meta
+ * firma con el secreto de la app de Instagram (otro que el App Secret de
+ * Facebook); con Facebook Login, con el App Secret.
+ */
+export function isValidSignatureAny(
+  rawBody: string,
+  signatureHeader: string | null,
+  appSecrets: ReadonlyArray<string | undefined>
+): boolean {
+  const configured = appSecrets
+    .map((s) => s?.trim())
+    .filter((s): s is string => Boolean(s));
+  if (configured.length === 0) return true;
+  return configured.some((s) => isValidSignature(rawBody, signatureHeader, s));
+}
+
 /* ---------- Tipos del payload de Meta (subconjunto soportado) ---------- */
 
 /** Payload de un adjunto en un mensaje del webhook (008). */

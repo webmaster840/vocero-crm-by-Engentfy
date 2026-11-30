@@ -1,5 +1,5 @@
 import { getEnv } from "@/lib/env";
-import { isValidSignature, isValidWebhookToken } from "@/server/inbox/webhook";
+import { isValidSignatureAny, isValidWebhookToken } from "@/server/inbox/webhook";
 import {
   channelDisabledResponse,
   isChannelEnabled,
@@ -69,7 +69,16 @@ export async function POST(req: Request, { params }: Params) {
     // esta capa, quien conozca la URL secreta puede inyectar DMs falsos: el
     // agente los contestaria enviando un DM REAL desde la cuenta del cliente
     // al destinatario que el atacante elija.
-    if (!isValidSignature(rawBody, req.headers.get("x-hub-signature-256"), env.META_APP_SECRET)) {
+    //
+    // Engentfy: con «Instagram API with Instagram Login» Meta firma con el
+    // secreto de la app de INSTAGRAM, no con el App Secret de Facebook; sin
+    // aceptarlo, cada entrega caía en 401 y la bandeja nunca veía un DM.
+    if (
+      !isValidSignatureAny(rawBody, req.headers.get("x-hub-signature-256"), [
+        env.META_INSTAGRAM_APP_SECRET,
+        env.META_APP_SECRET,
+      ])
+    ) {
       return new Response(null, { status: 401 });
     }
   } else {

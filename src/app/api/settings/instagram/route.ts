@@ -109,7 +109,7 @@ export const PUT = withAuth(async (session, req: Request) => {
   await saveInstagramCredentials({
     organizationId: session.organizationId,
     source: "meta",
-    igUserId: data.igUserId,
+    igUserId: check.igUserId,
     accountRef: null,
     username: check.username ?? data.username ?? null,
     token: data.token,
@@ -120,14 +120,22 @@ export const PUT = withAuth(async (session, req: Request) => {
 });
 
 type Check =
-  | { ok: true; username: string | null }
+  | { ok: true; username: string | null; igUserId: string }
   | { ok: false; status: number; code: string; message: string };
 
-/** Fuente Meta: el token tiene que ser de ESA cuenta de Instagram. */
+/**
+ * Fuente Meta: el token tiene que ser de ESA cuenta de Instagram.
+ *
+ * Engentfy: `/me` devuelve dos IDs. `id` es el del usuario dentro de la app;
+ * `user_id` es el de la cuenta profesional, el que Meta pone en `entry[].id`
+ * de cada webhook y con el que la bandeja enruta. Se acepta que se escriba
+ * cualquiera de los dos, pero se guarda `user_id`: con `id` los DMs llegaban
+ * y se descartaban por «IG_ID desconocido».
+ */
 async function verify(data: { token: string; igUserId: string }): Promise<Check> {
   const url = `${process.env.IG_GRAPH_BASE_URL ?? "https://graph.instagram.com"}/${
     process.env.META_GRAPH_API_VERSION ?? "v25.0"
-  }/me?fields=id,username`;
+  }/me?fields=id,user_id,username`;
 
   let res: Response;
   try {
@@ -152,17 +160,26 @@ async function verify(data: { token: string; igUserId: string }): Promise<Check>
     };
   }
 
-  const json = (await res.json().catch(() => null)) as {
-    id?: string;
-    username?: string;
-  } | null;
-  if (json?.id && json.id !== data.igUserId) {
+  type Me = { id?: string | number; user_id?: string | number; username?: string };
+  const raw = (await res.json().catch(() => null)) as (Me & { data?: Me[] }) | null;
+  // La documentación muestra la respuesta dentro de `data[]`; la API real la
+  // devuelve plana. Se aceptan las dos.
+  const me: Me | null = raw?.data?.[0] ?? raw;
+  const id = me?.id != null ? String(me.id) : null;
+  const userId = me?.user_id != null ? String(me.user_id) : null;
+  const conocidos = [id, userId].filter((v): v is string => Boolean(v));
+
+  if (conocidos.length > 0 && !conocidos.includes(data.igUserId)) {
     return {
       ok: false,
       status: 422,
       code: "id_mismatch",
-      message: `El IG_ID del token es ${json.id}, no ${data.igUserId}`,
+      message: `El IG_ID del token es ${userId ?? id}, no ${data.igUserId}`,
     };
   }
-  return { ok: true, username: json?.username ?? null };
+  return {
+    ok: true,
+    username: me?.username ?? null,
+    igUserId: userId ?? id ?? data.igUserId,
+  };
 }

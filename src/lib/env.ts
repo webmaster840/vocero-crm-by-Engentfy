@@ -20,6 +20,10 @@ export const envSchema = z.object({
     }),
   META_WEBHOOK_VERIFY_TOKEN: z.string().min(8),
   META_APP_SECRET: z.string().optional(),
+  // Engentfy: secreto de la app de Instagram («Instagram API with Instagram
+  // Login»). Meta firma con él los webhooks de Instagram en ese modo; la ruta
+  // de Instagram acepta este o META_APP_SECRET.
+  META_INSTAGRAM_APP_SECRET: z.string().optional(),
   // 066: «Conectar con Meta» (Embedded Signup v4) en Ajustes → WhatsApp. Con
   // las dos y META_APP_SECRET (el de ESA app) aparece el botón; sin ellas,
   // solo el alta manual. Se leen en server/whatsapp/embedded.ts.

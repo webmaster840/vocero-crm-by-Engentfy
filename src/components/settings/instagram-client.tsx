@@ -42,6 +42,7 @@ type WebhookInfo = {
   instagramUrl: string | null;
   verifyToken: string;
   signatureLayer: boolean;
+  instagramSecret?: boolean;
 };
 
 const HELP: Record<Source, { title: string; items: string[] }> = {
@@ -319,9 +320,11 @@ export function InstagramClient() {
               </div>
               <p className="flex items-start gap-2 text-xs text-text-2">
                 <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-                {webhook.signatureLayer
-                  ? "Cada entrega se verifica con la firma del App Secret de tu app."
-                  : "Define META_APP_SECRET en la instancia para que además se verifique la firma de cada entrega."}
+                {webhook.instagramSecret
+                  ? "Cada entrega se verifica con la firma de tu app (secreto de la app de Instagram o App Secret)."
+                  : webhook.signatureLayer
+                    ? "Cada entrega se verifica con la firma del App Secret de tu app. Si conectaste con el inicio de sesión de Instagram, Meta firma con el secreto de la app de Instagram: defínelo en META_INSTAGRAM_APP_SECRET o los mensajes se rechazarán."
+                    : "Define META_APP_SECRET (o META_INSTAGRAM_APP_SECRET, si conectaste con el inicio de sesión de Instagram) para que además se verifique la firma de cada entrega."}
               </p>
             </CardContent>
           </Card>
