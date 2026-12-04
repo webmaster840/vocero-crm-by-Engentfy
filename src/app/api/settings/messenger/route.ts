@@ -126,90 +126,48 @@ type VerifyInput = Omit<z.infer<typeof putSchema>, "source"> & {
   source: "zernio" | "meta";
 };
 
-/** Fuente Meta. */
-async function verify(data: VerifyInput): Promise<Check> {
-  // Meta: el token debe ser de ESA página. Un token de otra guardaría
-  // credenciales que reciben webhooks de una y contestan por otra.
-  try {
-    // `metadata=1` dice qué es el objeto. Engentfy: con un token de sistema
-    // Graph también lee el portafolio de negocio, y su ID se colaba como si
-    // fuera la página; los eventos llegaban y se descartaban por «cuenta
-    // desconocida».
-    const res = await graphRequest<{
-      id?: string;
-      name?: string;
-      metadata?: { type?: string };
-    }>(`${data.pageId}?fields=id,name&metadata=1`, { token: data.token });
-    const tipo = res.metadata?.type;
-    if (tipo && tipo !== "page") {
-      return {
-        ok: false,
-        status: 422,
-        code: "no_es_pagina",
-        message:
-          `El ID ${data.pageId} es de un objeto «${tipo}» (por ejemplo, el portafolio de negocio), ` +
-          "no de una página de Facebook. Usa el ID de la página: en la página, Información → Transparencia de la página, o en Meta Business Suite → Configuración → Páginas.",
-      };
-    }
-    if (res.id && res.id !== data.pageId) {
-      return {
-        ok: false,
-        status: 422,
-        code: "id_mismatch",
-        message: `El token pertenece a la página ${res.id}, no a ${data.pageId}`,
-      };
-    }
-    return { ok: true, pageName: res.name?.trim() || null };
-  } catch (err) {
-    // Engentfy: leer la página pide `pages_read_engagement`, y el token que
-    // genera Messenger solo trae `pages_messaging` (lo único que hace falta
-    // para recibir y contestar). Sin ese permiso se pregunta a Meta de quién
-    // es el token: con un token de página, `/me` ES la página.
-    if (faltaPermisoDeLectura(err)) return verifyPorMe(data);
-    return translate(err, TOKEN_INVALIDO);
-  }
-}
-
-const TOKEN_INVALIDO =
-  "El token de la página no es válido o no tiene permiso de mensajes (pages_messaging)";
-
 /**
- * (#100) objeto ilegible o (#10, #200–299) permiso faltante. El 190 (token
- * vencido o mal copiado) no entra: ahí no hay nada más que probar.
+ * Fuente Meta: el token debe poder usar la mensajería de ESA página.
+ *
+ * Engentfy: la prueba es leer el perfil de Messenger de la página, que solo
+ * pide `pages_messaging` (lo único que hace falta para recibir y contestar).
+ * Comprobado con un token real generado en Messenger → Configuración de la
+ * API → Generar: esa lectura funciona con la página del token y falla (#100)
+ * con el ID del portafolio de negocio o con el de otra página. Leer la página
+ * (`{page}?fields=…`, y también `/me`) pide `pages_read_engagement`, que ese
+ * token no trae: validar así rechazaba un token bueno, y con un token de
+ * sistema dejaba guardar el ID del portafolio, cuyos eventos se descartaban
+ * por «cuenta desconocida».
  */
-function faltaPermisoDeLectura(err: unknown): boolean {
-  if (!(err instanceof MetaApiError) || err.status === 0 || err.status >= 500) return false;
-  const code = err.code ?? -1;
-  return code === 100 || code === 10 || (code >= 200 && code <= 299);
-}
-
-/** El token es de la página si `/me` devuelve su mismo ID. */
-async function verifyPorMe(data: VerifyInput): Promise<Check> {
-  let me: { id?: string; name?: string };
+async function verify(data: VerifyInput): Promise<Check> {
   try {
-    me = await graphRequest<{ id?: string; name?: string }>("me?fields=id,name", {
+    await graphRequest(`${data.pageId}/messenger_profile?fields=get_started`, {
       token: data.token,
     });
   } catch (err) {
-    if (!faltaPermisoDeLectura(err)) return translate(err, TOKEN_INVALIDO);
-    try {
-      me = await graphRequest<{ id?: string }>("me?fields=id", { token: data.token });
-    } catch (err2) {
-      return translate(err2, TOKEN_INVALIDO);
-    }
+    return translate(
+      err,
+      `Meta no deja usar ese token con la mensajería de ${data.pageId}. Revisa que el ID sea el de la ` +
+        "página (no el del portafolio de negocio) y que el token sea el de esa página, generado en " +
+        "Messenger → Configuración de la API → Generar, con el permiso pages_messaging"
+    );
   }
-  if (!me.id || me.id !== data.pageId) {
-    return {
-      ok: false,
-      status: 422,
-      code: "id_mismatch",
-      message:
-        `El token es de ${me.id ? `«${me.name?.trim() || me.id}» (${me.id})` : "otra cuenta"}, ` +
-        `no de la página ${data.pageId}. Genera el token de la página en Messenger → ` +
-        "Configuración de la API → Generar tokens de acceso → Generar.",
-    };
+  return { ok: true, pageName: await nombreDeLaPagina(data) };
+}
+
+/**
+ * El nombre solo adorna la tarjeta de la conexión, y leerlo pide
+ * `pages_read_engagement`: si no se puede, la conexión se guarda sin él.
+ */
+async function nombreDeLaPagina(data: VerifyInput): Promise<string | null> {
+  try {
+    const res = await graphRequest<{ name?: string }>(`${data.pageId}?fields=id,name`, {
+      token: data.token,
+    });
+    return res.name?.trim() || null;
+  } catch {
+    return null;
   }
-  return { ok: true, pageName: me.name?.trim() || null };
 }
 
 function translate(err: unknown, invalidMessage: string): Check {
