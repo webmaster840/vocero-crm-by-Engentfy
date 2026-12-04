@@ -180,7 +180,8 @@ describe("PUT /api/settings/messenger — el ID tiene que ser de una página", (
   });
 
   it("un token que Meta rechaza → 422 invalid_token con el motivo de Meta, sin guardar", async () => {
-    fetchMock.mockResolvedValue(
+    // Una respuesta nueva por llamada: también falla la comprobación por /me.
+    fetchMock.mockImplementation(async () =>
       json(
         {
           error: {
@@ -201,6 +202,68 @@ describe("PUT /api/settings/messenger — el ID tiene que ser de una página", (
     expect(cuerpo.error.message).toContain("missing permissions");
     expect(cuerpo.error.message).not.toContain("EAAG-token-de-prueba");
     expect(saveMessenger).not.toHaveBeenCalled();
+  });
+
+  describe("token de página con solo pages_messaging (sin pages_read_engagement)", () => {
+    const sinLectura = () =>
+      json(
+        {
+          error: {
+            message:
+              "(#100) Object does not exist, cannot be loaded due to missing permission or reviewable feature, or does not support this operation. This endpoint requires the 'pages_read_engagement' permission",
+            type: "OAuthException",
+            code: 100,
+          },
+        },
+        400
+      );
+    const urls = () => fetchMock.mock.calls.map((c) => String(c[0]));
+
+    it("comprueba con /me que el token es de esa página y guarda, con su nombre", async () => {
+      fetchMock
+        .mockImplementationOnce(async () => sinLectura())
+        .mockImplementationOnce(async () => json({ id: "910274108834124", name: "Engentfy - Always Moving Forward" }));
+      const res = await putJson(guardarMessenger, conToken("910274108834124"));
+      expect(res.status).toBe(200);
+      expect(urls()[1]).toContain("/me?fields=id,name");
+      expect(saveMessenger).toHaveBeenCalledWith(
+        expect.objectContaining({ pageId: "910274108834124", pageName: "Engentfy - Always Moving Forward" })
+      );
+    });
+
+    it("si /me tampoco deja leer el nombre, basta con el id", async () => {
+      fetchMock
+        .mockImplementationOnce(async () => sinLectura())
+        .mockImplementationOnce(async () => sinLectura())
+        .mockImplementationOnce(async () => json({ id: "910274108834124" }));
+      expect((await putJson(guardarMessenger, conToken("910274108834124"))).status).toBe(200);
+      expect(urls()[2]).toContain("/me?fields=id");
+      expect(saveMessenger).toHaveBeenCalledWith(
+        expect.objectContaining({ pageId: "910274108834124", pageName: null })
+      );
+    });
+
+    it("un token de otra cosa (usuario de sistema, otra página) → 422 id_mismatch, sin guardar", async () => {
+      fetchMock
+        .mockImplementationOnce(async () => sinLectura())
+        .mockImplementationOnce(async () => json({ id: "61597232634259", name: "Engentfy CRM" }));
+      const res = await putJson(guardarMessenger, conToken("910274108834124"));
+      expect(res.status).toBe(422);
+      const cuerpo = await res.json();
+      expect(cuerpo.error.code).toBe("id_mismatch");
+      expect(cuerpo.error.message).toContain("61597232634259");
+      expect(saveMessenger).not.toHaveBeenCalled();
+    });
+
+    it("un token vencido o inválido (190) no prueba con /me: 422 invalid_token", async () => {
+      fetchMock.mockImplementation(async () =>
+        json({ error: { message: "Invalid OAuth access token", type: "OAuthException", code: 190 } }, 400)
+      );
+      const res = await putJson(guardarMessenger, conToken("910274108834124"));
+      expect(res.status).toBe(422);
+      expect((await res.json()).error.code).toBe("invalid_token");
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+    });
   });
 
   it("si Graph no informa el tipo, no se bloquea (como antes)", async () => {

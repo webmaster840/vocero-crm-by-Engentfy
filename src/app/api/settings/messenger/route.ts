@@ -161,11 +161,55 @@ async function verify(data: VerifyInput): Promise<Check> {
     }
     return { ok: true, pageName: res.name?.trim() || null };
   } catch (err) {
-    return translate(
-      err,
-      "El token de la página no es válido o no tiene permiso de mensajes (pages_messaging)"
-    );
+    // Engentfy: leer la página pide `pages_read_engagement`, y el token que
+    // genera Messenger solo trae `pages_messaging` (lo único que hace falta
+    // para recibir y contestar). Sin ese permiso se pregunta a Meta de quién
+    // es el token: con un token de página, `/me` ES la página.
+    if (faltaPermisoDeLectura(err)) return verifyPorMe(data);
+    return translate(err, TOKEN_INVALIDO);
   }
+}
+
+const TOKEN_INVALIDO =
+  "El token de la página no es válido o no tiene permiso de mensajes (pages_messaging)";
+
+/**
+ * (#100) objeto ilegible o (#10, #200–299) permiso faltante. El 190 (token
+ * vencido o mal copiado) no entra: ahí no hay nada más que probar.
+ */
+function faltaPermisoDeLectura(err: unknown): boolean {
+  if (!(err instanceof MetaApiError) || err.status === 0 || err.status >= 500) return false;
+  const code = err.code ?? -1;
+  return code === 100 || code === 10 || (code >= 200 && code <= 299);
+}
+
+/** El token es de la página si `/me` devuelve su mismo ID. */
+async function verifyPorMe(data: VerifyInput): Promise<Check> {
+  let me: { id?: string; name?: string };
+  try {
+    me = await graphRequest<{ id?: string; name?: string }>("me?fields=id,name", {
+      token: data.token,
+    });
+  } catch (err) {
+    if (!faltaPermisoDeLectura(err)) return translate(err, TOKEN_INVALIDO);
+    try {
+      me = await graphRequest<{ id?: string }>("me?fields=id", { token: data.token });
+    } catch (err2) {
+      return translate(err2, TOKEN_INVALIDO);
+    }
+  }
+  if (!me.id || me.id !== data.pageId) {
+    return {
+      ok: false,
+      status: 422,
+      code: "id_mismatch",
+      message:
+        `El token es de ${me.id ? `«${me.name?.trim() || me.id}» (${me.id})` : "otra cuenta"}, ` +
+        `no de la página ${data.pageId}. Genera el token de la página en Messenger → ` +
+        "Configuración de la API → Generar tokens de acceso → Generar.",
+    };
+  }
+  return { ok: true, pageName: me.name?.trim() || null };
 }
 
 function translate(err: unknown, invalidMessage: string): Check {
